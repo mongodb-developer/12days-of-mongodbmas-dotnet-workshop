@@ -113,6 +113,19 @@ Then:
 > access list. Your home IP changes, and coffee shop wifi certainly will.
 > Atlas → Network Access → Add Current IP Address.
 
+> **Your connections are labelled.** Every connection the code in this repository makes (the parts, their tests and the tools) identifies itself to MongoDB with
+> the application name **`12daysofmongodbmas-dotnet`**. It is set in code, in `MongoContext`, so it is the same on the local container and on Atlas, and it **replaces any
+> `appName` already in your `MONGODB_URI`**. To see those connections on a server, in `mongosh`:
+>
+> ```js
+> db.getSiblingDB("admin").aggregate([
+>   { $currentOp: { allUsers: true, idleConnections: true } },
+>   { $match: { appName: "12daysofmongodbmas-dotnet" } }
+> ])
+> ```
+>
+> Compass and `mongosh` are separate programs that label their own connections, so they don't show up under that name.
+
 ---
 
 ## API keys

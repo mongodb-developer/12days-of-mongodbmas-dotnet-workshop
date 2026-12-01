@@ -60,6 +60,27 @@ public sealed class RepoReferenceTests
     }
 
     [Fact]
+    public void Every_connection_to_MongoDB_is_made_in_one_place_and_carries_the_app_name()
+    {
+        // MongoDB records an appName with each connection, so a server can tell which connections are this repository's.
+        // That only works if there is nowhere that opens a client without it: every part, test and tool goes through
+        // MongoContext.CreateClient, and this stops anything from quietly going round it.
+        var sources = Directory.EnumerateFiles(RepoFiles.Root, "*.cs", SearchOption.AllDirectories)
+            .Where(f => !f.Contains($"{Path.DirectorySeparatorChar}bin{Path.DirectorySeparatorChar}") && !f.Contains($"{Path.DirectorySeparatorChar}obj{Path.DirectorySeparatorChar}"))
+            .Select(f => Path.GetRelativePath(RepoFiles.Root, f).Replace('\\', '/'))
+            .ToList();
+
+        // Written in two halves so that this file doesn't match its own search.
+        var construction = "new " + "MongoClient(";
+        var creators = sources.Where(f => RepoFiles.Read(f).Contains(construction)).ToList();
+        Assert.Equal(["src/Shared/MongoContext.cs"], creators);
+
+        var context = RepoFiles.Read("src/Shared/MongoContext.cs");
+        Assert.Contains("public const string ApplicationName = \"12daysofmongodbmas-dotnet\";", context);
+        Assert.Contains("settings.ApplicationName = ApplicationName;", context);
+    }
+
+    [Fact]
     public void Each_parts_card_time_matches_the_time_in_its_own_readme()
     {
         // The card on the challenges page and the README's "Time:" line are two copies of one estimate. Keep them one.

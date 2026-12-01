@@ -22,6 +22,13 @@ public static class MongoContext
 
     public const string DatabaseName = "santas_workshop";
 
+    /// <summary>
+    /// What every connection from this repository calls itself. MongoDB records it with the connection (the <c>appName</c>
+    /// connection-string option), so on a server you can tell which connections are the 12 Days of MongoDBmas code: it shows in
+    /// <c>$currentOp</c>, in the server logs, and, on Atlas, in the Real Time Performance panel and the profiler.
+    /// </summary>
+    public const string ApplicationName = "12daysofmongodbmas-dotnet";
+
     public static string ConnectionString =>
         Environment.GetEnvironmentVariable("MONGODB_URI") is { Length: > 0 } uri
             ? uri
@@ -38,7 +45,10 @@ public static class MongoContext
         // the container isn't running. The doctor relies on this.
         settings.ServerSelectionTimeout = TimeSpan.FromSeconds(5);
         settings.ConnectTimeout = TimeSpan.FromSeconds(5);
-        settings.ApplicationName = "santas-workshop";
+
+        // Set after the connection string is read, so it is the same whether the server is the local container or an Atlas
+        // cluster, and whether or not the MONGODB_URI someone supplied has its own appName.
+        settings.ApplicationName = ApplicationName;
         return new MongoClient(settings);
     }
 

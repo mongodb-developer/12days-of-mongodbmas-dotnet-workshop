@@ -1173,3 +1173,18 @@ With the solved Starter, against mock Voyage and Gemini servers: a first run cal
 - Agent Framework **approval flows** for tools that change things were seen only as option names; the README says they exist and weren't tried.
 - **MongoDB's own `MongoDB.AgentFramework` connector** was not used (unpublished and version-locked, see the plan); this part's `ChatHistoryProvider` is hand-written and about 30 lines.
 
+---
+
+## 2026-12-01 — Every connection carries `appName=12daysofmongodbmas-dotnet`
+
+Luce asked for connections to be associated with the project through MongoDB's application name.
+
+- **One place makes connections**, `MongoContext.CreateClient()`, and every part, test and tool goes through it. It said `santas-workshop`; it now uses a constant,
+  `MongoContext.ApplicationName = "12daysofmongodbmas-dotnet"`.
+- **Checked against the server, not only the settings:** with Atlas Local running, `$currentOp` (with `idleConnections`) reported **`12daysofmongodbmas-dotnet` on 3 connections** from a probe, and nothing under the old name.
+- **It overrides an `appName` in the learner's own `MONGODB_URI`** (tried: a URI with `appName=their-own-app` still reported ours). That is deliberate, so the attribution is the same whichever server and URI is used, and Luce can
+  change it by setting the name only when none is present.
+- **Not added to the connection-string examples** in the docs (`localhost`, Atlas): the code sets it regardless, and those strings are also pasted into Compass and `mongosh`, which would then mislabel *their* connections as this app.
+- **Guarded by a content test:** the only `new MongoClient(` in the repository is in `MongoContext.cs`, and it sets the name. (Checked by removing the line: the test fails.)
+- **Not checked:** how the name appears in Atlas's own monitoring screens, or in server logs. Only `$currentOp` was seen.
+
