@@ -35,7 +35,7 @@ So today you teach it to read the handbook: to find the right paragraph, give it
 
 Part 4A lives in the same repository as the other parts:
 
-**[github.com/LuceCarter/12days-of-mongodbmas-dotnet-workshop](https://github.com/LuceCarter/12days-of-mongodbmas-dotnet-workshop)**
+**[github.com/mongodb-developer/12days-of-mongodbmas-dotnet-workshop](https://github.com/mongodb-developer/12days-of-mongodbmas-dotnet-workshop)**
 
 If you already have it, skip to the next section. If not, get it either way:
 
@@ -45,7 +45,7 @@ If you already have it, skip to the next section. If not, get it either way:
   and [Docker](https://www.docker.com/products/docker-desktop/). Then clone it:
 
 ```bash
-git clone https://github.com/LuceCarter/12days-of-mongodbmas-dotnet-workshop.git
+git clone https://github.com/mongodb-developer/12days-of-mongodbmas-dotnet-workshop.git
 cd 12days-of-mongodbmas-dotnet-workshop
 ```
 

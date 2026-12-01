@@ -1,7 +1,7 @@
 # Get set up
 
 All the code for these challenges lives in one public repository:
-**[github.com/LuceCarter/12days-of-mongodbmas-dotnet-workshop](https://github.com/LuceCarter/12days-of-mongodbmas-dotnet-workshop)**. Every command in these
+**[github.com/mongodb-developer/12days-of-mongodbmas-dotnet-workshop](https://github.com/mongodb-developer/12days-of-mongodbmas-dotnet-workshop)**. Every command in these
 challenges runs from the root of that repository — the folder that contains
 `docker-compose.yml`.
 
@@ -20,7 +20,7 @@ It tells you what's wrong and how to fix it. Run it any time something stops wor
 
 ## Option 1 — GitHub Codespaces (easiest)
 
-1. Open the repository: **[github.com/LuceCarter/12days-of-mongodbmas-dotnet-workshop](https://github.com/LuceCarter/12days-of-mongodbmas-dotnet-workshop)**.
+1. Open the repository: **[github.com/mongodb-developer/12days-of-mongodbmas-dotnet-workshop](https://github.com/mongodb-developer/12days-of-mongodbmas-dotnet-workshop)**.
 2. Click **Code → Codespaces → Create codespace on main**.
 
 Everything is installed and started for you: .NET 10, a MongoDB Atlas Local
@@ -38,7 +38,7 @@ Nothing to install locally. Nothing to configure.
 the [.NET 10 SDK](https://dotnet.microsoft.com/download).
 
 ```bash
-git clone https://github.com/LuceCarter/12days-of-mongodbmas-dotnet-workshop.git
+git clone https://github.com/mongodb-developer/12days-of-mongodbmas-dotnet-workshop.git
 cd 12days-of-mongodbmas-dotnet-workshop
 
 docker compose up -d        # starts MongoDB with Search and Vector Search
@@ -79,7 +79,7 @@ You still need the code on your machine, so start by cloning the repository (Doc
 isn't needed for this option):
 
 ```bash
-git clone https://github.com/LuceCarter/12days-of-mongodbmas-dotnet-workshop.git
+git clone https://github.com/mongodb-developer/12days-of-mongodbmas-dotnet-workshop.git
 cd 12days-of-mongodbmas-dotnet-workshop
 ```
 

@@ -1202,3 +1202,17 @@ Step 1 even carried the note "Make the method async: it is only `Task` here so t
 - **Guarded:** a content test fails if any stub in any part returns a plain `Task` again (confirmed by reverting one stub: it fails and names the method).
 - **Cost to learners:** Part 1 had been live a day. Anyone who has already edited `WorkshopInventory.cs` and then pulls will get a merge conflict in that file; the advice is to `git stash` first.
 
+---
+
+## 2026-12-01 — The repository moved to the `mongodb-developer` organisation
+
+Luce transferred the repository from `LuceCarter` to `mongodb-developer`, which already has traffic metrics, so the workshop gets more reach.
+
+- **New addresses:** repository `https://github.com/mongodb-developer/12days-of-mongodbmas-dotnet-workshop`; site `https://mongodb-developer.github.io/12days-of-mongodbmas-dotnet-workshop/`.
+- **Seventeen references updated** (the `Repo` setting, two links in each part README, four in `docs/setup.md`). The content tests compare each README's links with the `Repo` setting, so they would have failed until all were changed together. The local `origin` was pointed at the new URL.
+- **Left as history:** the older note above about correcting the repository name, which names the old owner.
+- **Verified after the transfer:** the new Pages site returns 200 and serves the config; the old Pages address **returns 404, with no redirect**, as expected for a Pages site that has moved. Git and web links to the old *repository* address keep redirecting.
+- **The Pages base path needed no change:** the workflow builds it from the repository *name*, and the name did not change.
+- **The shared-origin reasoning now covers more.** The sanitiser's rationale (Pages project sites share one origin with the owner's other Pages sites) was written for a personal account. It now applies to the org's other sites. Nothing needed changing: markdown is still treated as untrusted, and the one thing the site stores in the browser (the snow preference) uses a namespaced key (`santas-workshop:snow`).
+- **Not checked:** whether the org's analytics, if any, count visits to the Pages site (GitHub's own traffic graphs cover the repository page and clones, not Pages visits), or whether the org's Actions and Pages policies affect later deploys. The first deploy after this change will show.
+

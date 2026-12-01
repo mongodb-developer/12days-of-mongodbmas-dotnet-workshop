@@ -38,7 +38,7 @@ what an aggregation pipeline is for.
 
 Part 2 lives in the same repository as Part 1:
 
-**[github.com/LuceCarter/12days-of-mongodbmas-dotnet-workshop](https://github.com/LuceCarter/12days-of-mongodbmas-dotnet-workshop)**
+**[github.com/mongodb-developer/12days-of-mongodbmas-dotnet-workshop](https://github.com/mongodb-developer/12days-of-mongodbmas-dotnet-workshop)**
 
 If you already have it from Part 1, skip to the next section. If not, get it either way:
 
@@ -48,7 +48,7 @@ If you already have it from Part 1, skip to the next section. If not, get it eit
   and [Docker](https://www.docker.com/products/docker-desktop/). Then clone it:
 
 ```bash
-git clone https://github.com/LuceCarter/12days-of-mongodbmas-dotnet-workshop.git
+git clone https://github.com/mongodb-developer/12days-of-mongodbmas-dotnet-workshop.git
 cd 12days-of-mongodbmas-dotnet-workshop
 ```
 

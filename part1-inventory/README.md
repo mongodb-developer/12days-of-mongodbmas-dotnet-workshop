@@ -28,7 +28,7 @@ print shelf labels, and see at a glance what is running low.
 
 Everything in this challenge lives in one public repository:
 
-**[github.com/LuceCarter/12days-of-mongodbmas-dotnet-workshop](https://github.com/LuceCarter/12days-of-mongodbmas-dotnet-workshop)**
+**[github.com/mongodb-developer/12days-of-mongodbmas-dotnet-workshop](https://github.com/mongodb-developer/12days-of-mongodbmas-dotnet-workshop)**
 
 Get it either way:
 
@@ -38,7 +38,7 @@ Get it either way:
   and [Docker](https://www.docker.com/products/docker-desktop/). Then clone it:
 
 ```bash
-git clone https://github.com/LuceCarter/12days-of-mongodbmas-dotnet-workshop.git
+git clone https://github.com/mongodb-developer/12days-of-mongodbmas-dotnet-workshop.git
 cd 12days-of-mongodbmas-dotnet-workshop
 ```
 
