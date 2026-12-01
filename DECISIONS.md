@@ -1216,3 +1216,11 @@ Luce transferred the repository from `LuceCarter` to `mongodb-developer`, which 
 - **The shared-origin reasoning now covers more.** The sanitiser's rationale (Pages project sites share one origin with the owner's other Pages sites) was written for a personal account. It now applies to the org's other sites. Nothing needed changing: markdown is still treated as untrusted, and the one thing the site stores in the browser (the snow preference) uses a namespaced key (`santas-workshop:snow`).
 - **Not checked:** whether the org's analytics, if any, count visits to the Pages site (GitHub's own traffic graphs cover the repository page and clones, not Pages visits), or whether the org's Actions and Pages policies affect later deploys. The first deploy after this change will show.
 
+---
+
+## 2026-12-01 — The site and README no longer say "five" challenges
+
+The page description (and so every link preview), the home page hero and the root README all said "five hands-on challenges". The challenges page now lists **six** cards (1, 2, 3A, 3B, 4A and 4B), and the count had already
+been made config-driven there. Rather than swap one number for another that will be wrong the next time a part is split, the three places now say "hands-on C# challenges" and "a series of" without a number. Earlier entries in this file that quote the old
+wording are left as they were. The link-preview text is the page description, so a link shared before this change may keep the old text in Slack's cache for a while.
+

@@ -2,7 +2,7 @@
 
 **A festive, self-paced MongoDB challenge for C# developers.**
 
-Five hands-on challenges that take you from your first `InsertOne()` to a working AI
+Hands-on challenges that take you from your first `InsertOne()` to a working AI
 agent. You'll be building **Santa's Workshop**: one story, one growing dataset, and a
 MongoDB skill badge at the end of every part.
 
