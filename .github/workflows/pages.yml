@@ -64,6 +64,14 @@ jobs:
           sed -i 's|<base href="/" />|<base href="/${{ github.event.repository.name }}/" />|' publish/wwwroot/index.html
           grep '<base' publish/wwwroot/index.html
 
+      # Link previews need the picture's FULL address, which depends on where the site lives. index.html has a
+      # placeholder; fill it in here, before the per-route copies below are made from this file.
+      - name: Fill in the link-preview image address
+        run: |
+          sed -i 's|__SITE_URL__|https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}/|g' publish/wwwroot/index.html
+          grep 'og:image"' publish/wwwroot/index.html
+          if grep -q '__SITE_URL__' publish/wwwroot/index.html; then echo "::error::A __SITE_URL__ placeholder is still in index.html"; exit 1; fi
+
       # Blazor routes like /parts/1 don't exist as files. Give each one a real index.html so
       # it answers 200 (crawlers and link previews see an error for a 404 *status*)...
       - name: Write an index.html for every route

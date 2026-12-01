@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<title>Santa's Workshop: social card</title>
+<style>
+  /* 1200 x 630 is the size link previews (Slack, LinkedIn, X, Facebook) are built around. Everything here is the site's own palette. */
+  :root { --evergreen:#0b2e21; --evergreen-soft:#14432f; --spring:#00ed64; --parchment:#fbf9f4; --soft:#b9cbc1; }
+  * { box-sizing: border-box; }
+  html, body { margin:0; width:1200px; height:630px; overflow:hidden; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+    color: var(--parchment);
+    background:
+      radial-gradient(circle at 18% 22%, rgba(0,237,100,.10), transparent 46%),
+      linear-gradient(135deg, var(--evergreen) 0%, var(--evergreen-soft) 100%);
+    position: relative;
+  }
+  /* Snow: a few fixed dots, so the file renders identically every time. */
+  .snow { position:absolute; inset:0; }
+  .snow i { position:absolute; width:10px; height:10px; border-radius:50%; background:#fff; opacity:.55; }
+  .card { position:absolute; inset:0; display:flex; align-items:center; padding:0 84px; gap:72px; }
+  .logo { width:330px; height:330px; flex:none; filter: drop-shadow(0 18px 30px rgba(0,0,0,.35)); }
+  .logo img { width:100%; height:100%; display:block; }
+  .text { min-width:0; }
+  .kicker { font-size:30px; letter-spacing:.14em; text-transform:uppercase; color:var(--spring); font-weight:700; margin:0 0 18px; }
+  h1 { font-size:92px; line-height:1.02; letter-spacing:-0.025em; margin:0 0 20px; font-weight:800; }
+  .sub { font-size:40px; line-height:1.25; color:var(--soft); margin:0 0 34px; max-width:640px; }
+  .badge { display:inline-block; font-size:28px; font-weight:700; color:var(--evergreen); background:var(--spring); padding:12px 26px; border-radius:999px; }
+  .rule { position:absolute; left:0; right:0; bottom:0; height:12px; background:var(--spring); }
+</style>
+</head>
+<body>
+  <div class="snow">
+    <i style="left:6%;top:9%"></i><i style="left:12%;top:70%;width:7px;height:7px"></i><i style="left:27%;top:14%;width:7px;height:7px"></i>
+    <i style="left:44%;top:6%"></i><i style="left:58%;top:88%;width:8px;height:8px"></i><i style="left:71%;top:10%;width:7px;height:7px"></i>
+    <i style="left:86%;top:20%"></i><i style="left:93%;top:64%;width:7px;height:7px"></i><i style="left:80%;top:86%"></i>
+    <i style="left:36%;top:92%;width:7px;height:7px"></i><i style="left:3%;top:46%;width:8px;height:8px"></i><i style="left:97%;top:38%;width:6px;height:6px"></i>
+  </div>
+  <div class="card">
+    <div class="logo"><img src="../favicon-src/favicon.svg" alt="" /></div>
+    <div class="text">
+      <p class="kicker">12 Days of MongoDBmas</p>
+      <h1>Santa's Workshop</h1>
+      <p class="sub">Hands-on C# challenges, from <code style="font-family:ui-monospace,Menlo,monospace;color:var(--parchment)">InsertOne()</code> to an AI agent.</p>
+      <span class="badge">Free MongoDB skill badges</span>
+    </div>
+  </div>
+  <div class="rule"></div>
+</body>
+</html>

@@ -64,6 +64,42 @@ public sealed class IndexHtmlTests
         Assert.False(string.IsNullOrWhiteSpace(Meta("property", "og:description")));
     }
 
+    [Fact]
+    public void Link_previews_have_a_picture_with_a_full_address_and_a_card_type()
+    {
+        // Without og:image a pasted link shows a blank grey box (it once did). The address must be absolute, because a crawler
+        // doesn't know which page it is reading relative to: here it is a placeholder that the deploy fills in.
+        var image = Meta("property", "og:image");
+
+        Assert.False(string.IsNullOrWhiteSpace(image), "index.html has no og:image, so link previews show no picture.");
+        Assert.StartsWith("__SITE_URL__", image);
+        Assert.EndsWith("social-card.png", image);
+        Assert.False(string.IsNullOrWhiteSpace(Meta("property", "og:image:alt")), "The preview picture needs alt text.");
+        Assert.Equal("summary_large_image", Meta("name", "twitter:card"));
+    }
+
+    [Fact]
+    public void The_deploy_fills_in_the_preview_address_so_the_placeholder_never_ships()
+    {
+        var workflow = RepoFiles.Read(".github/workflows/pages.yml");
+
+        Assert.Contains("__SITE_URL__", workflow);
+        Assert.Contains("github.repository_owner", workflow);
+        Assert.Contains("github.event.repository.name", workflow);
+    }
+
+    [Fact]
+    public void The_preview_picture_is_a_real_png_of_the_size_previews_expect()
+    {
+        // 1200 x 630 is the shape Slack, LinkedIn, X and Facebook are built around; they also refuse very large files.
+        var bytes = File.ReadAllBytes(Path.Combine(RepoFiles.Root, "LandingPage", "wwwroot", "social-card.png"));
+
+        Assert.Equal(new byte[] { 137, 80, 78, 71, 13, 10, 26, 10 }, bytes[..8]);
+        Assert.Equal(1200, System.Buffers.Binary.BinaryPrimitives.ReadInt32BigEndian(bytes.AsSpan(16, 4)));
+        Assert.Equal(630, System.Buffers.Binary.BinaryPrimitives.ReadInt32BigEndian(bytes.AsSpan(20, 4)));
+        Assert.True(bytes.Length < 1_000_000, $"The preview picture is {bytes.Length / 1024} KB; keep it well under 1 MB.");
+    }
+
     [Theory]
     [InlineData("favicon-16.png", 16)]
     [InlineData("favicon-32.png", 32)]

@@ -14,6 +14,19 @@
     <meta property="og:type" content="website" />
 
     <!--
+        The picture link previews show (Slack, LinkedIn, X, Facebook ...). Crawlers ignore a relative path here: it has to be a full
+        address, and the address depends on where the site is published, so __SITE_URL__ is a placeholder.
+        .github/workflows/pages.yml replaces it at publish time with https://<owner>.github.io/<repo>/ (locally it is just
+        left alone, which is harmless). Regenerate the picture with social-src/build-social-card.py.
+    -->
+    <meta property="og:image" content="__SITE_URL__social-card.png" />
+    <meta property="og:image:type" content="image/png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="The MongoDB leaf wearing a Santa hat, beside the words Santa's Workshop: 12 Days of MongoDBmas." />
+    <meta name="twitter:card" content="summary_large_image" />
+
+    <!--
         Deployed to a GitHub Pages project subpath, so the base href must be
         "/<repo-name>/" there and "/" when running locally.
         .github/workflows/pages.yml rewrites this exact line at publish time.
