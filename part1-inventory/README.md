@@ -85,6 +85,9 @@ dotnet test part1-inventory/Tests
 
 They start **red**. Each step turns some of them green. When all 22 pass, you're done.
 
+**How much code does this README give you?** Each step shows the **whole method body**, so you can paste it in and run the tests. The point of a step is to understand
+the line that's new, so read it before you paste it. [`SOLUTIONS.md`](SOLUTIONS.md) adds the reasoning.
+
 Stuck? [`SOLUTIONS.md`](SOLUTIONS.md) has every answer with an explanation. Looking
 isn't cheating — reading a worked example is how most of us learn this.
 
@@ -277,6 +280,7 @@ A toy suits a child when `MinAge <= 7` **and** `MaxAge >= 7`. Implement `FindFor
 var filter = Builders<Toy>.Filter.And(
     Builders<Toy>.Filter.Lte(t => t.MinAge, age),
     Builders<Toy>.Filter.Gte(t => t.MaxAge, age));
+return await _toys.Find(filter).ToListAsync();
 ```
 
 > 🧠 **Check the direction.** It's easy to write `MinAge >= age`, which reads naturally
@@ -297,6 +301,7 @@ var filter = Builders<Toy>.Filter.And(
     Builders<Toy>.Filter.Eq(t => t.InStock, true),
     Builders<Toy>.Filter.Gte(t => t.MinAge, minAge),
     Builders<Toy>.Filter.Lte(t => t.MaxAge, maxAge));
+return await _toys.Find(filter).ToListAsync();
 ```
 
 Compare this with Step 6 and notice the comparisons point the *other way*. Step 6 asked
@@ -329,6 +334,7 @@ Puzzles **or** board games. Implement `FindPuzzlesOrBoardGamesAsync`.
 var filter = Builders<Toy>.Filter.Or(
     Builders<Toy>.Filter.Eq(t => t.Category, "puzzle"),
     Builders<Toy>.Filter.Eq(t => t.Category, "board game"));
+return await _toys.Find(filter).ToListAsync();
 ```
 
 Unlike `$and`, **`$or` always has to be written out** — there's no implicit form.

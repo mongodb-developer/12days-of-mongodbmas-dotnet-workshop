@@ -105,6 +105,9 @@ dotnet test part4b-agent/Tests
 
 They start **red**. Each step turns some of them green. When all **76** pass, you're done. (Six tests, the ones that begin *Already written*, check code that is already done for you, so they're green from the start.)
 
+**How much code does this README give you?** Little. The steps explain **what to build and why**, and the `// TODO` comment in each stub gives its exact shape. When you want the whole
+method, [`SOLUTIONS.md`](SOLUTIONS.md) has every one in full.
+
 Stuck? [`SOLUTIONS.md`](SOLUTIONS.md) has every answer with an explanation. Looking isn't
 cheating: reading a worked example is how most of us learn this.
 

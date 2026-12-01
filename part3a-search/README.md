@@ -103,6 +103,9 @@ dotnet test part3a-search/Tests
 
 They start **red**. Each step turns some of them green. When all 28 pass, you're done.
 
+**How much code does this README give you?** Each step shows the key lines: the index definition, or the `$search` query. It doesn't always show the lines around them
+(creating the index, running the query, returning the result), and the `// TODO` comment in each stub gives the order. [`SOLUTIONS.md`](SOLUTIONS.md) has every method in full.
+
 Stuck? [`SOLUTIONS.md`](SOLUTIONS.md) has every answer with an explanation. Looking isn't
 cheating — reading a worked example is how most of us learn this.
 

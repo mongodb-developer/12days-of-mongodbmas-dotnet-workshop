@@ -323,6 +323,39 @@ public sealed class ShippedContentTests
     }
 
     [Fact]
+    public void Part_1_readme_shows_the_whole_method_body_for_every_step()
+    {
+        // Part 1's README says each step shows the WHOLE method, so a learner can paste it in. That is only true while every line of
+        // each solution appears in that step's C# snippets: it had quietly stopped being true for the last line of Steps 6 to 8.
+        static string Tidy(string line) => Regex.Replace(line.Trim(), @"\s+", " ");
+        static IEnumerable<string> Lines(string code) =>
+            code.Split('\n').Select(Tidy).Where(l => l.Length > 0 && !l.StartsWith("//") && l is not ("{" or "}"));
+
+        var readme = RepoFiles.Read("part1-inventory/README.md");
+        var solutions = RepoFiles.Read("part1-inventory/SOLUTIONS.md");
+        var missing = new List<string>();
+
+        foreach (var block in Regex.Matches(solutions, @"<details>(.*?)</details>", RegexOptions.Singleline).Select(m => m.Groups[1].Value))
+        {
+            var step = Regex.Match(block, @"<summary><b>Step (\d+)");
+            var code = Regex.Match(block, @"```csharp\n(.*?)```", RegexOptions.Singleline);
+            if (!step.Success || !code.Success) continue;
+
+            // The solution's body: everything after its signature line.
+            var body = Lines(string.Join('\n', code.Groups[1].Value.Split('\n').Skip(1))).ToList();
+
+            var number = int.Parse(step.Groups[1].Value);
+            var section = Regex.Match(readme, $@"^### Step {number} .*?(?=^### Step {number + 1} |^## )", RegexOptions.Singleline | RegexOptions.Multiline).Value;
+            var shown = Regex.Matches(section, @"```csharp\n(.*?)```", RegexOptions.Singleline)
+                .Select(m => m.Groups[1].Value).Where(c => !c.Contains('❌')).SelectMany(Lines).ToHashSet();
+
+            missing.AddRange(body.Where(l => !shown.Contains(l)).Select(l => $"Step {number}: {l}"));
+        }
+
+        Assert.True(missing.Count == 0, "These solution lines are missing from Part 1's README snippets:\n  " + string.Join("\n  ", missing));
+    }
+
+    [Fact]
     public void Every_step_in_a_readme_has_a_matching_solution()
     {
         // The two files are written separately, so nothing else stops a step being added to one and

@@ -109,6 +109,9 @@ dotnet test part3b-vector-search/Tests
 
 They start **red**. Each step turns some of them green. When the **45** tests for Steps 1 to 8 pass, you're done; the **19** more that begin "Stretch" belong to the optional [stretch badge](#-stretch--vector-search-performance).
 
+**How much code does this README give you?** Each step shows the key lines: the index definition, the filter, or the `$vectorSearch` options. It doesn't always show the lines around them
+(running the query, returning the result), and the `// TODO` comment in each stub gives the order. [`SOLUTIONS.md`](SOLUTIONS.md) has every method in full.
+
 Stuck? [`SOLUTIONS.md`](SOLUTIONS.md) has every answer with an explanation. Looking isn't
 cheating — reading a worked example is how most of us learn this.
 

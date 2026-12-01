@@ -106,6 +106,9 @@ dotnet test part2-ledger/Tests
 
 They start **red**. Each step turns some of them green. When all 24 pass, you're done.
 
+**How much code does this README give you?** Each step shows the pipeline: the stages that do the work. It doesn't always show the lines around them (running the
+pipeline and returning the result), which are the same every time, and the `// TODO` comment in each stub gives the order. [`SOLUTIONS.md`](SOLUTIONS.md) has every method in full.
+
 Stuck? [`SOLUTIONS.md`](SOLUTIONS.md) has every answer with an explanation. Looking isn't
 cheating — reading a worked example is how most of us learn this.
 

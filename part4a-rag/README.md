@@ -117,6 +117,9 @@ The steps build on each other, in order: Step 4 uses your `Chunker`, and Step 8 
 a step needs *data* from an earlier one, the tests supply it: Step 6 searches a **reference index** they build themselves, so a
 half-finished Step 5 doesn't turn Step 6 red.
 
+**How much code does this README give you?** Little. The steps explain **what to build and why**, and the `// TODO` comment in each stub gives its exact shape. When you want the whole
+method, [`SOLUTIONS.md`](SOLUTIONS.md) has every one in full.
+
 Stuck? [`SOLUTIONS.md`](SOLUTIONS.md) has every answer with an explanation. Looking isn't
 cheating: reading a worked example is how most of us learn this.
 
