@@ -26,7 +26,7 @@ public sealed class WorkshopInventory(IMongoCollection<Toy> toys)
     /// <remarks>
     /// Shell equivalent: <c>db.toys.insertOne({ ... })</c>
     /// </remarks>
-    public Task AddToyAsync(Toy toy)
+    public async Task AddToyAsync(Toy toy)
     {
         // TODO (Step 1): Insert `toy` into _toys using InsertOneAsync.
         //
@@ -41,7 +41,7 @@ public sealed class WorkshopInventory(IMongoCollection<Toy> toys)
     /// <remarks>
     /// Shell equivalent: <c>db.toys.findOne({ name: "Rocking Horse" })</c>
     /// </remarks>
-    public Task<Toy?> FindByNameAsync(string name)
+    public async Task<Toy?> FindByNameAsync(string name)
     {
         // TODO (Step 2): Find the single toy whose Name equals `name`.
         //
@@ -60,7 +60,7 @@ public sealed class WorkshopInventory(IMongoCollection<Toy> toys)
     /// Shell equivalent:
     /// <c>db.toys.updateOne({ name: "..." }, { $set: { price: 79.99 } })</c>
     /// </remarks>
-    public Task<long> UpdatePriceAsync(string name, decimal newPrice)
+    public async Task<long> UpdatePriceAsync(string name, decimal newPrice)
     {
         // TODO (Step 3): Update the toy called `name`, setting Price to `newPrice`.
         //
@@ -79,7 +79,7 @@ public sealed class WorkshopInventory(IMongoCollection<Toy> toys)
     /// <remarks>
     /// Shell equivalent: <c>db.toys.deleteMany({ discontinued: true })</c>
     /// </remarks>
-    public Task<long> RemoveDiscontinuedAsync()
+    public async Task<long> RemoveDiscontinuedAsync()
     {
         // TODO (Step 4): Delete every toy where Discontinued is true.
         //
@@ -101,7 +101,7 @@ public sealed class WorkshopInventory(IMongoCollection<Toy> toys)
     /// <remarks>
     /// Shell equivalent: <c>db.toys.find({ price: { $lt: 20 } })</c>
     /// </remarks>
-    public Task<List<Toy>> FindUnderPriceAsync(decimal maxPrice)
+    public async Task<List<Toy>> FindUnderPriceAsync(decimal maxPrice)
     {
         // TODO (Step 5): Find every toy whose Price is strictly less than `maxPrice`.
         //
@@ -120,7 +120,7 @@ public sealed class WorkshopInventory(IMongoCollection<Toy> toys)
     /// Shell equivalent:
     /// <c>db.toys.find({ minAge: { $lte: 7 }, maxAge: { $gte: 7 } })</c>
     /// </remarks>
-    public Task<List<Toy>> FindForAgeAsync(int age)
+    public async Task<List<Toy>> FindForAgeAsync(int age)
     {
         // TODO (Step 6): Find toys where MinAge <= age AND MaxAge >= age.
         //
@@ -140,7 +140,7 @@ public sealed class WorkshopInventory(IMongoCollection<Toy> toys)
     /// Shell equivalent:
     /// <c>db.toys.find({ $and: [ { inStock: true }, { minAge: { $gte: 5 } }, { maxAge: { $lte: 8 } } ] })</c>
     /// </remarks>
-    public Task<List<Toy>> FindInStockForAgeBandAsync(int minAge, int maxAge)
+    public async Task<List<Toy>> FindInStockForAgeBandAsync(int minAge, int maxAge)
     {
         // TODO (Step 7): Find toys that are in stock AND have
         //                MinAge >= minAge AND MaxAge <= maxAge.
@@ -160,7 +160,7 @@ public sealed class WorkshopInventory(IMongoCollection<Toy> toys)
     /// Shell equivalent:
     /// <c>db.toys.find({ $or: [ { category: "puzzle" }, { category: "board game" } ] })</c>
     /// </remarks>
-    public Task<List<Toy>> FindPuzzlesOrBoardGamesAsync()
+    public async Task<List<Toy>> FindPuzzlesOrBoardGamesAsync()
     {
         // TODO (Step 8): Find toys whose Category is either "puzzle" or "board game".
         //
@@ -178,7 +178,7 @@ public sealed class WorkshopInventory(IMongoCollection<Toy> toys)
     /// <remarks>
     /// Shell equivalent: <c>db.toys.find({ tags: "dinosaur" })</c> — a plain equality.
     /// </remarks>
-    public Task<List<Toy>> FindByTagAsync(string tag)
+    public async Task<List<Toy>> FindByTagAsync(string tag)
     {
         // TODO (Step 9): Find every toy whose Tags array contains `tag`.
         //
@@ -208,7 +208,7 @@ public sealed class WorkshopInventory(IMongoCollection<Toy> toys)
     /// Shell equivalent:
     /// <c>db.toys.find({ inStock: true }).sort({ price: 1 }).limit(5)</c>
     /// </remarks>
-    public Task<List<Toy>> FindCheapestInStockAsync(int count)
+    public async Task<List<Toy>> FindCheapestInStockAsync(int count)
     {
         // TODO (Step 10): Find in-stock toys, sorted by Price ascending,
         //                 returning at most `count` of them.
@@ -227,7 +227,7 @@ public sealed class WorkshopInventory(IMongoCollection<Toy> toys)
     /// Shell equivalent:
     /// <c>db.toys.find({}, { name: 1, price: 1, _id: 0 })</c>
     /// </remarks>
-    public Task<List<ShelfLabel>> GetShelfLabelsAsync()
+    public async Task<List<ShelfLabel>> GetShelfLabelsAsync()
     {
         // TODO (Step 11): Return a ShelfLabel (Name + Price) for every toy.
         //
@@ -245,7 +245,7 @@ public sealed class WorkshopInventory(IMongoCollection<Toy> toys)
     /// <remarks>
     /// Shell equivalent: <c>db.toys.countDocuments({ stockCount: { $lt: 5 } })</c>
     /// </remarks>
-    public Task<long> CountLowStockAsync(int threshold)
+    public async Task<long> CountLowStockAsync(int threshold)
     {
         // TODO (Step 12): Count the toys whose StockCount is strictly below `threshold`.
         //

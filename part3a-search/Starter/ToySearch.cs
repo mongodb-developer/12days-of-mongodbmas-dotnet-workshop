@@ -89,7 +89,7 @@ public sealed class ToySearch(
     /// Shell equivalent:
     /// <c>db.toys.createSearchIndex("toys-dynamic", { mappings: { dynamic: true } })</c>
     /// </remarks>
-    public Task CreateDynamicIndexAsync()
+    public async Task CreateDynamicIndexAsync()
     {
         // TODO (Step 1): Three things, in this order.
         //   1. Build the definition:  { mappings: { dynamic: true } }
@@ -97,8 +97,6 @@ public sealed class ToySearch(
         //   2. Create the index, named _dynamicIndex:
         //        await _toys.SearchIndexes.CreateOneAsync(new CreateSearchIndexModel(_dynamicIndex, definition));
         //   3. Wait for it:  await WaitUntilQueryableAsync(_dynamicIndex);
-        //
-        // (Make the method async — it is only `Task` here so the stub compiles.)
         throw new NotImplementedException("Step 1: create the dynamic search index, then wait for it.");
     }
 
@@ -110,7 +108,7 @@ public sealed class ToySearch(
     /// Shell equivalent: <c>db.toys.aggregate([ { $search: { index: "toys-dynamic",
     /// text: { query: "dinosaur", path: "description" } } }, { $project: ... } ])</c>
     /// </remarks>
-    public Task<List<ToyHit>> SearchDescriptionsAsync(string words)
+    public async Task<List<ToyHit>> SearchDescriptionsAsync(string words)
     {
         // TODO (Step 2): Aggregate().Search(...) with a text operator on the description.
         //   Builders<Toy>.Search.Text(t => t.Description, words)
@@ -131,7 +129,7 @@ public sealed class ToySearch(
     /// <remarks>
     /// Shell equivalent: <c>db.toys.getSearchIndexes("toys-dynamic")</c>
     /// </remarks>
-    public Task<IndexSummary> DescribeIndexAsync(string indexName)
+    public async Task<IndexSummary> DescribeIndexAsync(string indexName)
     {
         // TODO (Step 3): List the index with  _toys.SearchIndexes.ListAsync(indexName)  and read
         // the first document it returns:
@@ -152,7 +150,7 @@ public sealed class ToySearch(
     /// Run it against the dynamic index, then the static one (Step 5) and compare. Shell
     /// equivalent: <c>{ $search: { index, equals: { path: "category", value: "puzzle" } } }</c>
     /// </remarks>
-    public Task<List<ToyHit>> FindInCategoryAsync(string category, string indexName)
+    public async Task<List<ToyHit>> FindInCategoryAsync(string category, string indexName)
     {
         // TODO (Step 4): An `equals` operator on the category, against the index passed in.
         //   Builders<Toy>.Search.Equals(t => t.Category, category)
@@ -168,7 +166,7 @@ public sealed class ToySearch(
     /// Step 5 (badge objective 4) — create an index that maps exactly the fields in the README's
     /// plan, with the right type for each, and wait until it is ready.
     /// </summary>
-    public Task CreateStaticIndexAsync()
+    public async Task CreateStaticIndexAsync()
     {
         // TODO (Step 5): Same three moves as Step 1 — definition, CreateOneAsync, wait — but name the
         // index _staticIndex and turn dynamic OFF, listing fields one by one. The README's plan
@@ -221,7 +219,7 @@ public sealed class ToySearch(
     /// Step 7 (badge objective 5) — gift ideas for a child of <paramref name="age"/> matching
     /// <paramref name="words"/>: in stock, not discontinued, and suitable for that age.
     /// </summary>
-    public Task<List<ToyHit>> GiftIdeasAsync(string words, int age)
+    public async Task<List<ToyHit>> GiftIdeasAsync(string words, int age)
     {
         // TODO (Step 7): A compound operator — Builders<Toy>.Search.Compound() — with four clauses:
         //   .Must(...)     the text must match in name, description or tags   (this one SCORES)
@@ -239,7 +237,7 @@ public sealed class ToySearch(
     /// Step 8 (badge objective 2) — the same words as Step 7's, but a match in the toy's
     /// <b>name</b> counts five times as much as a match anywhere else.
     /// </summary>
-    public Task<List<ToyHit>> RankedAsync(string words)
+    public async Task<List<ToyHit>> RankedAsync(string words)
     {
         // TODO (Step 8): Compound again, but with two `Should` clauses (and MinimumShouldMatch(1)):
         //   a text search on "name" with its score boosted:
@@ -257,7 +255,7 @@ public sealed class ToySearch(
     /// <summary>
     /// Step 9 (badge objective 5) — find toys even when <paramref name="words"/> has a typo in it.
     /// </summary>
-    public Task<List<ToyHit>> FuzzySearchAsync(string words)
+    public async Task<List<ToyHit>> FuzzySearchAsync(string words)
     {
         // TODO (Step 9): A text search over name, description and tags with fuzzy matching switched on:
         //   search.Text(paths, words, new SearchTextOptions<Toy> { Fuzzy = new SearchFuzzyOptions { MaxEdits = 2 } })
@@ -270,7 +268,7 @@ public sealed class ToySearch(
     /// Step 10 (badge objective 5) — complete what the user has typed so far:
     /// up to <paramref name="limit"/> toy names that have a word starting with <paramref name="prefix"/>.
     /// </summary>
-    public Task<List<string>> SuggestAsync(string prefix, int limit = 5)
+    public async Task<List<string>> SuggestAsync(string prefix, int limit = 5)
     {
         // TODO (Step 10): The autocomplete operator, on name — it only works because Step 5 mapped
         // `name` as an autocomplete field.

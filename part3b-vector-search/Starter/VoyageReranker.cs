@@ -44,7 +44,7 @@ public sealed class VoyageReranker(
     /// reranking model how well each of <paramref name="documents"/> answers <paramref name="query"/>, and
     /// return the best <paramref name="topK"/>, most relevant first.
     /// </summary>
-    public Task<List<Reranked>> RerankAsync(string query, IReadOnlyList<string> documents, int topK)
+    public async Task<List<Reranked>> RerankAsync(string query, IReadOnlyList<string> documents, int topK)
     {
         // TODO (Stretch S1): POST to _endpoint with:
         //   header   Authorization: Bearer <the key>

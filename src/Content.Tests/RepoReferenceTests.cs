@@ -81,6 +81,42 @@ public sealed class RepoReferenceTests
     }
 
     [Fact]
+    public void Every_starter_stub_that_returns_a_Task_is_already_async_so_await_just_works()
+    {
+        // The solutions use `await`. If a stub says `public Task Foo()`, a learner who types `await` gets a compiler error and has to
+        // work out that the signature needs `async` too. Every stub (a method whose body only throws NotImplementedException) is async.
+        var declaration = new System.Text.RegularExpressions.Regex(@"^[ \t]*public (?:static )?Task(?:<[^\n(]*?>)?\s+(\w+)\s*\(", System.Text.RegularExpressions.RegexOptions.Multiline);
+        var offenders = new List<string>();
+
+        foreach (var part in RepoFiles.Parts())
+        {
+            var folder = $"{part.Folder}/Starter";
+            if (!RepoFiles.Exists(folder)) continue;
+
+            foreach (var file in Directory.EnumerateFiles(Path.Combine(RepoFiles.Root, folder), "*.cs"))
+            {
+                var source = File.ReadAllText(file);
+                foreach (System.Text.RegularExpressions.Match method in declaration.Matches(source))
+                {
+                    var open = source.IndexOf('{', method.Index);
+                    var depth = 0;
+                    var close = open;
+                    for (; close < source.Length; close++)
+                    {
+                        if (source[close] == '{') depth++;
+                        else if (source[close] == '}' && --depth == 0) break;
+                    }
+
+                    if (source[open..close].Contains("NotImplementedException"))
+                        offenders.Add($"{folder}/{Path.GetFileName(file)}: {method.Groups[1].Value}");
+                }
+            }
+        }
+
+        Assert.True(offenders.Count == 0, "These stubs return Task but are not async, so `await` won't compile in them:\n  " + string.Join("\n  ", offenders));
+    }
+
+    [Fact]
     public void Each_parts_card_time_matches_the_time_in_its_own_readme()
     {
         // The card on the challenges page and the README's "Time:" line are two copies of one estimate. Keep them one.

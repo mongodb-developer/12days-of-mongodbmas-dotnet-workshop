@@ -59,7 +59,7 @@ public sealed class VoyageEmbedder(
     /// <paramref name="inputType"/> is <c>"document"</c> for text you are storing and <c>"query"</c> for
     /// a question you are searching with.
     /// </summary>
-    public Task<float[]> EmbedAsync(string text, string inputType)
+    public async Task<float[]> EmbedAsync(string text, string inputType)
     {
         // TODO (Step 7): POST to _endpoint with:
         //   header   Authorization: Bearer <the key>

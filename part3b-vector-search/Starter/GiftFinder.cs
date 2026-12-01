@@ -71,7 +71,7 @@ public sealed class GiftFinder(
     /// <summary>
     /// Step 1 (badge objective 1) — how many numbers is a toy's vector, and how long is it?
     /// </summary>
-    public Task<EmbeddingFacts> DescribeEmbeddingAsync(string toyName)
+    public async Task<EmbeddingFacts> DescribeEmbeddingAsync(string toyName)
     {
         // TODO (Step 1): Find the toy called `toyName` (_toys.Find(t => t.Name == toyName)), take its
         // DescriptionEmbedding, and return:
@@ -106,7 +106,7 @@ public sealed class GiftFinder(
     /// Step 3 (badge objective 2) — find the <paramref name="count"/> toys closest to a vector by
     /// comparing it with <b>every</b> toy, in C#. Best match first; the score is the cosine.
     /// </summary>
-    public Task<List<ToyHit>> ClosestByHandAsync(float[] queryVector, int count)
+    public async Task<List<ToyHit>> ClosestByHandAsync(float[] queryVector, int count)
     {
         // TODO (Step 3): Load every toy, use Compare(...).Cosine against each one's DescriptionEmbedding,
         // sort best-first, take `count`, and return them as ToyHit(name, cosine).
@@ -166,7 +166,7 @@ public sealed class GiftFinder(
     /// Shell equivalent: <c>{ $vectorSearch: { index, path: "descriptionEmbedding", queryVector,
     /// numCandidates, limit } }</c>
     /// </remarks>
-    public Task<List<ToyHit>> FindSimilarAsync(float[] queryVector, int count)
+    public async Task<List<ToyHit>> FindSimilarAsync(float[] queryVector, int count)
     {
         // TODO (Step 5): Aggregate().VectorSearch(...)
         //   field         t => t.DescriptionEmbedding
@@ -189,7 +189,7 @@ public sealed class GiftFinder(
     /// Step 6 (badge objective 6) — like Step 5, but only toys that suit a child of
     /// <paramref name="age"/> and are in stock, narrowed <b>before</b> the search.
     /// </summary>
-    public Task<List<ToyHit>> GiftsForAgeAsync(float[] queryVector, int age, int count)
+    public async Task<List<ToyHit>> GiftsForAgeAsync(float[] queryVector, int age, int count)
     {
         // TODO (Step 6): Step 5 again, with a Filter in the options:
         //   Filter = Builders<Toy>.Filter.And(
@@ -222,7 +222,7 @@ public sealed class GiftFinder(
     /// Step 8 (badge objective 2 and 5) — someone types a question. Find the gifts that answer it:
     /// embed the question, then search with the vector you get back.
     /// </summary>
-    public Task<List<ToyHit>> FindGiftsAsync(string question, int? age, int count)
+    public async Task<List<ToyHit>> FindGiftsAsync(string question, int? age, int count)
     {
         // TODO (Step 8): Three moves.
         //   1. Turn the question into a vector with the embedder — as a "query", not a "document":
@@ -244,7 +244,7 @@ public sealed class GiftFinder(
     /// model puts them in order of how well each one answers the question, and the best
     /// <paramref name="keep"/> are returned. The score is the reranker's relevance.
     /// </summary>
-    public Task<List<ToyHit>> FindThenRerankAsync(string question, int candidates, int keep)
+    public async Task<List<ToyHit>> FindThenRerankAsync(string question, int candidates, int keep)
     {
         // TODO (Stretch S2): Four moves.
         //   1. Embed the question as a "query" (Step 8 did).
@@ -283,7 +283,7 @@ public sealed class GiftFinder(
     /// index over <paramref name="path"/> with <paramref name="dimensions"/> numbers per vector, optionally
     /// <b>quantized</b> (<c>"none"</c>, <c>"scalar"</c> or <c>"binary"</c>), and wait until it is ready.
     /// </summary>
-    public Task CreateCompactIndexAsync(string indexName, string path, int dimensions, string quantization = "none")
+    public async Task CreateCompactIndexAsync(string indexName, string path, int dimensions, string quantization = "none")
     {
         // TODO (Stretch S4): Step 4's definition, with three differences:
         //   - the vector field's `path` and `numDimensions` come from the parameters, and `similarity` is "cosine";

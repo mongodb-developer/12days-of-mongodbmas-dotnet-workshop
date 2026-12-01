@@ -47,7 +47,7 @@ public sealed class LedgerReports(
     /// Shell equivalent:
     /// <c>db.orders.aggregate([ { $match: { season: "current", status: "open" } }, { $count: "openOrders" } ])</c>
     /// </remarks>
-    public Task<long> CountOpenOrdersAsync(string season = "current")
+    public async Task<long> CountOpenOrdersAsync(string season = "current")
     {
         // TODO (Step 1): Build a two-stage pipeline.
         //   $match — orders from `season` whose status is "open"
@@ -101,7 +101,7 @@ public sealed class LedgerReports(
     /// Shell equivalent: <c>$match</c> → <c>$unwind: "$lines"</c> → <c>$group</c> by toy,
     /// <c>$sum</c> the quantities → <c>$project</c> to <c>{ toy, quantity }</c>.
     /// </remarks>
-    public Task<List<ToyDemand>> ToysToMakeAsync()
+    public async Task<List<ToyDemand>> ToysToMakeAsync()
     {
         // TODO (Step 3): Four stages, in this order.
         //   $match   — season "current", status "open"
@@ -121,7 +121,7 @@ public sealed class LedgerReports(
     /// Shell equivalent: <c>$match</c> → <c>$unwind</c> → <c>$match</c> → <c>$group</c> by region → <c>$project</c>.
     /// Yes, two <c>$match</c> stages. The README explains why.
     /// </remarks>
-    public Task<List<RegionDemand>> DemandByRegionAsync(string toy)
+    public async Task<List<RegionDemand>> DemandByRegionAsync(string toy)
     {
         // TODO (Step 4): Like Step 3, but for ONE toy, grouped by region.
         //   $match   — open, current-season orders that have this toy on any line
@@ -143,7 +143,7 @@ public sealed class LedgerReports(
     /// Shell equivalent: <c>$match</c> → <c>$group</c> (sum the points) → <c>$project</c>
     /// with a <c>$cond</c> that works out the verdict.
     /// </remarks>
-    public Task<List<ChildVerdict>> VerdictsAsync()
+    public async Task<List<ChildVerdict>> VerdictsAsync()
     {
         // TODO (Step 5): Step 2's pipeline, plus a verdict.
         //   $match   — this season's deeds
@@ -169,7 +169,7 @@ public sealed class LedgerReports(
     /// Shell equivalent:
     /// <c>db.ledger.aggregate([ { $match: { season: "current", points: { $gt: 0 } } }, { $sort: { points: -1 } }, { $limit: 5 } ])</c>
     /// </remarks>
-    public Task<List<LedgerEntry>> KindestDeedsAsync(int count)
+    public async Task<List<LedgerEntry>> KindestDeedsAsync(int count)
     {
         // TODO (Step 6): Three stages — and the order is the whole lesson.
         //   $match — this season, and points greater than zero
@@ -197,7 +197,7 @@ public sealed class LedgerReports(
     /// Shell equivalent: <c>$match</c> → <c>$unwind</c> → <c>$lookup</c> from <c>toys</c> →
     /// <c>$unwind</c> → <c>$set</c> (unit price and line total) → <c>$project</c>.
     /// </remarks>
-    public Task<List<LineCost>> LineCostsAsync()
+    public async Task<List<LineCost>> LineCostsAsync()
     {
         // TODO (Step 7): Orders don't store prices — the catalogue does. Join them.
         //   $match   — this season's open orders
@@ -223,7 +223,7 @@ public sealed class LedgerReports(
     /// <remarks>
     /// Shell equivalent: <c>db.orders.explain("executionStats").aggregate([ ... ])</c>
     /// </remarks>
-    public Task<BsonDocument> ExplainAsync(IEnumerable<string> stages)
+    public async Task<BsonDocument> ExplainAsync(IEnumerable<string> stages)
     {
         // TODO (Step 8): The driver has no explain() method for aggregations, so send the command
         // yourself. The command document looks like this:
@@ -245,7 +245,7 @@ public sealed class LedgerReports(
     /// <remarks>
     /// Shell equivalent: <c>db.orders.createIndex({ season: 1, status: 1 })</c>
     /// </remarks>
-    public Task<string> CreateSeasonStatusIndexAsync()
+    public async Task<string> CreateSeasonStatusIndexAsync()
     {
         // TODO (Step 9): An index on season, then status — the two fields Step 3's $match tests.
         //

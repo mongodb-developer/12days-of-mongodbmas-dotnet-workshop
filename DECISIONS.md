@@ -1188,3 +1188,17 @@ Luce asked for connections to be associated with the project through MongoDB's a
 - **Guarded by a content test:** the only `new MongoClient(` in the repository is in `MongoContext.cs`, and it sets the name. (Checked by removing the line: the test fails.)
 - **Not checked:** how the name appears in Atlas's own monitoring screens, or in server logs. Only `$currentOp` was seen.
 
+---
+
+## 2026-12-01 — Starter stubs are `async`, so `await` just works
+
+Luce, working through Part 1 in a Codespace, found that the solutions use `await` but the stubs said `public Task AddToyAsync(Toy toy)`: typing `await` didn't
+compile until the learner also added `async`. Parts 1 to 3B had that; Parts 4A and 4B already used `async` stubs, so the series was inconsistent. Part 3A's
+Step 1 even carried the note "Make the method async: it is only `Task` here so the stub compiles".
+
+- **36 stubs in Parts 1, 2, 3A and 3B** (plus two whose TODO comments mentioned `await`, which my first pass skipped) are now `public async Task...`. Only methods whose body just throws `NotImplementedException`; already-written methods are untouched.
+- **No cost:** async stubs build with 0 warnings (the C# compiler doesn't raise CS1998 for a body that only throws), and the plain form had a downside of its own: `return _toys.InsertOneAsync(toy);` compiles and passes without ever showing `await`.
+- **Verified:** all four parts build clean, every test is red on the stubs and green on the published solutions (22, 24, 28, 64).
+- **Guarded:** a content test fails if any stub in any part returns a plain `Task` again (confirmed by reverting one stub: it fails and names the method).
+- **Cost to learners:** Part 1 had been live a day. Anyone who has already edited `WorkshopInventory.cs` and then pulls will get a merge conflict in that file; the advice is to `git stash` first.
+
