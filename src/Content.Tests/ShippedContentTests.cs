@@ -356,6 +356,64 @@ public sealed class ShippedContentTests
     }
 
     [Fact]
+    public void Part_2_readme_shows_the_whole_method_body_for_every_step_it_asks_you_to_write()
+    {
+        // Same promise as Part 1. Step 2 is the exception: it is a fix (move one line), so the README shows the three stages
+        // rather than the method. Steps 4 to 7 had quietly stopped before the line that runs the pipeline and returns it.
+        static string Tidy(string line) => Regex.Replace(line.Trim(), @"\s+", " ");
+        static IEnumerable<string> Lines(string code) =>
+            code.Split('\n').Select(Tidy).Where(l => l.Length > 0 && !l.StartsWith("//") && l is not ("{" or "}"));
+
+        var readme = RepoFiles.Read("part2-ledger/README.md");
+        var solutions = RepoFiles.Read("part2-ledger/SOLUTIONS.md");
+        var missing = new List<string>();
+
+        foreach (var block in Regex.Matches(solutions, @"<details>(.*?)</details>", RegexOptions.Singleline).Select(m => m.Groups[1].Value))
+        {
+            var step = Regex.Match(block, @"<summary><b>Step (\d+)");
+            var code = Regex.Match(block, @"```csharp\n(.*?)```", RegexOptions.Singleline);
+            if (!step.Success || !code.Success || step.Groups[1].Value == "2") continue;
+
+            var body = Lines(string.Join('\n', code.Groups[1].Value.Split('\n').Skip(1))).ToList();
+
+            var number = int.Parse(step.Groups[1].Value);
+            var section = Regex.Match(readme, $@"^### Step {number} .*?(?=^### Step {number + 1} |^## )", RegexOptions.Singleline | RegexOptions.Multiline).Value;
+            var shown = Regex.Matches(section, @"```csharp\n(.*?)```", RegexOptions.Singleline)
+                .Select(m => m.Groups[1].Value).SelectMany(Lines).ToHashSet();
+
+            missing.AddRange(body.Where(l => !shown.Contains(l)).Select(l => $"Step {number}: {l}"));
+        }
+
+        Assert.True(missing.Count == 0, "These solution lines are missing from Part 2's README snippets:\n  " + string.Join("\n  ", missing));
+    }
+
+    [Theory]
+    [InlineData("part2-ledger/README.md")]
+    [InlineData("part2-ledger/SOLUTIONS.md")]
+    public void Part_2_every_step_has_a_LINQ_version_or_says_why_not(string file)
+    {
+        // The LINQ alternative was on Step 3 only, with typed builders on two others. Every step now has the same treatment:
+        // a "same thing in LINQ" block, or a "LINQ?" note that says why there isn't one.
+        var text = RepoFiles.Read(file);
+        var stepPattern = file.EndsWith("README.md", StringComparison.Ordinal)
+            ? @"^### Step (\d+) .*?(?=^### Step \d+ |^## )"
+            : @"<summary><b>Step (\d+) .*?</details>";
+        var gaps = new List<string>();
+
+        var steps = Regex.Matches(text, stepPattern, RegexOptions.Singleline | RegexOptions.Multiline);
+        Assert.Equal(9, steps.Count);
+
+        foreach (Match step in steps)
+        {
+            var hasLinq = step.Value.Contains("AsQueryable()") || step.Value.Contains("**LINQ?**") || step.Value.Contains("> **LINQ?**");
+            if (!hasLinq) gaps.Add("Step " + step.Groups[1].Value);
+        }
+
+        Assert.True(gaps.Count == 0, $"{file} has no LINQ version, or LINQ? note, for: " + string.Join(", ", gaps));
+        Assert.DoesNotContain("typed builders", text);
+    }
+
+    [Fact]
     public void Every_step_in_a_readme_has_a_matching_solution()
     {
         // The two files are written separately, so nothing else stops a step being added to one and

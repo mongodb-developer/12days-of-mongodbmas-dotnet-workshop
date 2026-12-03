@@ -1224,3 +1224,16 @@ The page description (and so every link preview), the home page hero and the roo
 been made config-driven there. Rather than swap one number for another that will be wrong the next time a part is split, the three places now say "hands-on C# challenges" and "a series of" without a number. Earlier entries in this file that quote the old
 wording are left as they were. The link-preview text is the page description, so a link shared before this change may keep the old text in Slack's cache for a while.
 
+
+---
+
+## 2026-12-02 — Part 2: every step gets the same shape (whole method body, LINQ or a reason)
+
+Pre-release testing of Part 2 found two inconsistencies. **Steps 4 to 7 stopped before the line that runs the pipeline and returns it** (Steps 1 and 3 showed it), and **the typed alternative was patchy**: LINQ on Step 3 only, typed builders (not LINQ) on Steps 1 and 6 in `SOLUTIONS.md`, nothing elsewhere.
+
+- Every README step now shows the whole method body (Step 2 is a fix, so it shows the three stages).
+- Steps 1, 3, 4, 5, 6 and 7 each have a collapsed "The same thing in LINQ" block in the README, and the same in `SOLUTIONS.md`. Steps 2, 8 and 9 have a one-line "LINQ?" note saying why there isn't one (a reorder; an `explain` command; an index).
+- **Each LINQ block was run**, swapped into the Starter, against all 24 tests: green. The pipelines they produce were printed. Step 6 sends exactly `$match`, `$sort`, `$limit`; Step 5 sends the same three stages (and carries the sum as `__agg0`); Steps 3, 4 and 7 add a helper `$project` to carry the lines, and Step 7's `Join` is a `$lookup` plus `$unwind`. The old claim "both versions send the same four stages" for Step 3 was **wrong** and is corrected.
+- Step 7's LINQ takes the catalogue from `_orders.Database.GetCollection<Toy>("toys")`, because `LedgerReports` only holds orders and the ledger.
+- The Level up "Do it with LINQ" (which asked learners to write Step 5) became "Read what LINQ really sent", since Step 5 is now given.
+- Two content tests guard this: whole-body for Part 2, and a LINQ block or `LINQ?` note on all nine steps in both files. Both were shown to fail on the old files.

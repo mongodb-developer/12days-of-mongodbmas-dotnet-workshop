@@ -106,8 +106,8 @@ dotnet test part2-ledger/Tests
 
 They start **red**. Each step turns some of them green. When all 24 pass, you're done.
 
-**How much code does this README give you?** Each step shows the pipeline: the stages that do the work. It doesn't always show the lines around them (running the
-pipeline and returning the result), which are the same every time, and the `// TODO` comment in each stub gives the order. [`SOLUTIONS.md`](SOLUTIONS.md) has every method in full.
+**How much code does this README give you?** Each step shows the **whole method body**, from the pipeline to the `return`, so you can paste it in and run the tests. The point of a step is to understand
+the stage that's new, so read it before you paste it. Most steps also have a collapsed **LINQ** version, for when you'd rather write C# than JSON. [`SOLUTIONS.md`](SOLUTIONS.md) adds the reasoning.
 
 Stuck? [`SOLUTIONS.md`](SOLUTIONS.md) has every answer with an explanation. Looking isn't
 cheating — reading a worked example is how most of us learn this.
@@ -291,6 +291,22 @@ Notice the `$match` is built with a `BsonDocument` — it contains the variable 
 > **Shell:** `db.orders.aggregate([ { $match: { season: "current", status: "open" } }, { $count: "openOrders" } ])`
 > **SQL was:** `SELECT COUNT(*) FROM orders WHERE season = 'current' AND status = 'open'`
 
+<details>
+<summary>The same thing in LINQ</summary>
+
+```csharp
+return await _orders.AsQueryable()
+    .Where(o => o.Season == season && o.Status == "open")
+    .CountAsync();
+```
+
+This needs `using MongoDB.Driver.Linq;` at the top of the file, and so does every LINQ version in this
+README. We lead with the JSON because it's what you'll see in Compass and the badge.
+
+`CountAsync()` gives you `0` when nothing matches, so there's no `null` check to write: the driver
+deals with the missing `$count` result for you.
+</details>
+
 ---
 
 ### Step 2 — Fix the elf's pipeline · *objective 1*
@@ -321,6 +337,10 @@ Fix it by moving **one** line. Don't change any stage.
 > **Shell:** `db.ledger.aggregate([ ... ])` — same three stages, in the right order.
 > **SQL was:** `WHERE` always ran before `GROUP BY`, so you never had the choice. A pipeline lets
 > you put stages in any order, which is more powerful and means you can get it wrong.
+
+> **LINQ?** There's no LINQ version of this step, and that's a point in LINQ's favour. Write
+> `GroupBy` and `Select`, then try a `Where` on `season`, and it won't compile: the grouped result
+> has no `season` any more. The compiler catches the bug that the elf's pipeline hides.
 
 ---
 
@@ -370,9 +390,11 @@ return await _orders.AsQueryable()
     .ToListAsync();
 ```
 
-This needs `using MongoDB.Driver.Linq;` — without it, .NET 10 gives a baffling `CS0411` about
-`AsyncEnumerable.ToListAsync`. We lead with the JSON because it's what you'll see in Compass and
-the badge.
+Needs `using MongoDB.Driver.Linq;`. Without it, .NET 10 gives a baffling `CS0411` about
+`AsyncEnumerable.ToListAsync`.
+
+The driver sends the same four kinds of stage as the JSON (`$match`, `$unwind`, `$group`,
+`$project`), plus a small `$project` of its own to carry the lines along.
 </details>
 
 ---
@@ -394,6 +416,8 @@ var pipeline = PipelineDefinition<Order, RegionDemand>.Create(
     BsonDocument.Parse("""{ $group: { _id: "$region", quantity: { $sum: "$lines.quantity" } } }"""),
     BsonDocument.Parse("""{ $project: { _id: 0, region: "$_id", quantity: 1 } }"""),
 ]);
+
+return await _orders.Aggregate(pipeline).ToListAsync();
 ```
 
 The two `$match` stages do different jobs. The **first** works on *orders*: `"lines.toy": toy` is
@@ -410,6 +434,24 @@ Europe's total. The **second** `$match`, working on *lines*, removes it.
 The `toy` parameter is a variable, so these stages are `BsonDocument`s — the rule from above.
 
 > **Shell:** `db.orders.aggregate([ { $match: { season: "current", status: "open", "lines.toy": "Tyrannosaurus Floor Puzzle" } }, { $unwind: "$lines" }, { $match: { "lines.toy": "Tyrannosaurus Floor Puzzle" } }, { $group: { _id: "$region", quantity: { $sum: "$lines.quantity" } } }, { $project: { _id: 0, region: "$_id", quantity: 1 } } ])`
+
+<details>
+<summary>The same thing in LINQ</summary>
+
+```csharp
+return await _orders.AsQueryable()
+    .Where(o => o.Season == "current" && o.Status == "open" && o.Lines.Any(l => l.Toy == toy))
+    .SelectMany(o => o.Lines, (o, line) => new { o.Region, Line = line })
+    .Where(x => x.Line.Toy == toy)
+    .GroupBy(x => x.Region)
+    .Select(g => new RegionDemand(g.Key, g.Sum(x => x.Line.Quantity)))
+    .ToListAsync();
+```
+
+Two `Where`s again: the first on *orders* (`Any` is Part 1's array match), the second on *lines*
+after `SelectMany`, which is the unwind. And `toy` is a variable, but the driver always sends a
+LINQ value as data, so the rule about JSON strings doesn't come up.
+</details>
 
 ---
 
@@ -433,6 +475,8 @@ var pipeline = PipelineDefinition<LedgerEntry, ChildVerdict>.Create(
     } }
     """,
 ]);
+
+return await _ledger.Aggregate(pipeline).ToListAsync();
 ```
 
 `$project` isn't only for hiding and renaming. It can **compute**. `$cond` is "if, then, else":
@@ -448,6 +492,24 @@ check she's nice.
 
 > **Shell:** `db.ledger.aggregate([ { $match: { season: "current" } }, { $group: { _id: "$child", points: { $sum: "$points" } } }, { $project: { _id: 0, child: "$_id", points: 1, verdict: { $cond: [ { $gte: ["$points", 0] }, "nice", "naughty" ] } } } ])`
 > **SQL was:** `SELECT child, SUM(points) AS points, CASE WHEN SUM(points) >= 0 THEN 'nice' ELSE 'naughty' END AS verdict FROM ledger WHERE season = 'current' GROUP BY child`
+
+<details>
+<summary>The same thing in LINQ</summary>
+
+```csharp
+return await _ledger.AsQueryable()
+    .Where(e => e.Season == "current")
+    .GroupBy(e => e.Child)
+    .Select(g => new ChildVerdict(
+        g.Key,
+        g.Sum(e => e.Points),
+        g.Sum(e => e.Points) >= 0 ? "nice" : "naughty"))
+    .ToListAsync();
+```
+
+The ordinary C# conditional `? "nice" : "naughty"` becomes the `$cond` for you, and `>= 0`
+becomes `$gte`. Same three stages as the JSON.
+</details>
 
 ---
 
@@ -465,6 +527,8 @@ var pipeline = PipelineDefinition<LedgerEntry, LedgerEntry>.Create(
     BsonDocument.Parse("""{ $sort: { points: -1 } }"""),
     new BsonDocument("$limit", count),
 ]);
+
+return await _ledger.Aggregate(pipeline).ToListAsync();
 ```
 
 Three stages, and **the order is the whole lesson**:
@@ -483,6 +547,22 @@ means a kindness.
 
 > **Shell:** `db.ledger.aggregate([ { $match: { season: "current", points: { $gt: 0 } } }, { $sort: { points: -1 } }, { $limit: 5 } ])`
 > **SQL was:** `SELECT TOP 5 * FROM ledger WHERE season = 'current' AND points > 0 ORDER BY points DESC`
+
+<details>
+<summary>The same thing in LINQ</summary>
+
+```csharp
+return await _ledger.AsQueryable()
+    .Where(e => e.Season == "current" && e.Points > 0)
+    .OrderByDescending(e => e.Points)
+    .Take(count)
+    .ToListAsync();
+```
+
+The order you write the methods is the order of the stages, so `Where`, then `OrderByDescending`,
+then `Take` is `$match`, `$sort`, `$limit`. Put `Take` before `OrderByDescending` and you've written
+the ❌ row above. The driver sends exactly the three stages from the JSON.
+</details>
 
 ---
 
@@ -508,6 +588,8 @@ var pipeline = PipelineDefinition<Order, LineCost>.Create(
     """,
     """{ $project: { _id: 0, orderNumber: 1, toy: "$lines.toy", quantity: "$lines.quantity", unitPrice: 1, lineTotal: 1 } }""",
 ]);
+
+return await _orders.Aggregate(pipeline).ToListAsync();
 ```
 
 **`$lookup`** is MongoDB's join. For each document it looks in another collection (`from`) for
@@ -532,6 +614,26 @@ Horse's price *after* the orders exist, and the line totals follow. One place to
 
 > **Shell:** `db.orders.aggregate([ { $match: { season: "current", status: "open" } }, { $unwind: "$lines" }, { $lookup: { from: "toys", localField: "lines.toy", foreignField: "name", as: "toy" } }, { $unwind: "$toy" }, { $set: { unitPrice: "$toy.price", lineTotal: { $multiply: ["$lines.quantity", "$toy.price"] } } }, { $project: { _id: 0, orderNumber: 1, toy: "$lines.toy", quantity: "$lines.quantity", unitPrice: 1, lineTotal: 1 } } ])`
 > **SQL was:** `SELECT o.order_number, l.toy_name, l.quantity, t.price, l.quantity * t.price FROM orders o JOIN order_lines l ON ... JOIN toys t ON t.name = l.toy_name WHERE ...` — an inner join, which is why the unknown toy vanished there too.
+
+<details>
+<summary>The same thing in LINQ</summary>
+
+```csharp
+var toys = _orders.Database.GetCollection<Toy>("toys").AsQueryable();
+
+return await _orders.AsQueryable()
+    .Where(o => o.Season == "current" && o.Status == "open")
+    .SelectMany(o => o.Lines, (o, line) => new { o.OrderNumber, Line = line })
+    .Join(toys, x => x.Line.Toy, t => t.Name,
+        (x, t) => new LineCost(x.OrderNumber, x.Line.Toy, x.Line.Quantity, t.Price, x.Line.Quantity * t.Price))
+    .ToListAsync();
+```
+
+`LedgerReports` only holds the orders and the ledger, so the catalogue comes from the same
+database. `Join` is LINQ's inner join, and the driver sends it as a `$lookup` followed by an
+`$unwind`, so the Unicorn Saddle lines disappear here too. The `$set` has no LINQ twin: the
+multiplication goes straight into the result.
+</details>
 
 ---
 
@@ -577,6 +679,9 @@ nReturned:         22    ← …to find the ones it wanted
 documents that's nothing; for 46 million it's the difference between a blink and a coffee break.
 
 > **Shell:** `db.orders.explain("executionStats").aggregate([ { $match: { season: "current", status: "open" } }, { $unwind: "$lines" }, { $group: { _id: "$lines.toy", quantity: { $sum: "$lines.quantity" } } }, { $project: { _id: 0, toy: "$_id", quantity: 1 } } ])`
+
+> **LINQ?** None here. `explain` is a command you send to the server, not a query, so there's
+> nothing to translate.
 
 #### 🖐️ Do it in the shell and in Compass
 
@@ -654,6 +759,9 @@ again:
 > documents.
 
 > **Shell:** `db.orders.createIndex({ season: 1, status: 1 })`
+
+> **LINQ?** None here either: LINQ asks questions, and an index isn't a question. The index builder
+> above is already fully typed (`o => o.Season`).
 
 ---
 
@@ -794,14 +902,23 @@ Step 7 gives a row per *line*. Put a `$group` after the `$set` to add the lines 
 
 Sums of decimals stay exact decimals. Which order is the most expensive?
 
-### Do it with LINQ
+### Read what LINQ really sent
 
-Steps 1, 3 and 6 each have a typed alternative in [SOLUTIONS.md](SOLUTIONS.md). Rewrite Step 5
-with `AsQueryable()`: group by child, then pick the verdict with an ordinary C# conditional
-(`g.Sum(e => e.Points) >= 0 ? "nice" : "naughty"`). The driver turns it into a `$cond` for you.
-Print the query (`Console.WriteLine(query)`) and compare it with the JSON you wrote in Step 5 —
-what did it call the sum it had to carry between stages? And when an expression *can't* be
-translated, you get an exception; that's the day you'll be glad you can write the stage by hand.
+Every LINQ version above (Steps 1 and 3 to 7) is a query you can print. Put one in a variable
+instead of returning it, then write it out:
+
+```csharp
+var query = _ledger.AsQueryable()
+    .Where(e => e.Season == "current")
+    .GroupBy(e => e.Child)
+    .Select(g => new ChildVerdict(g.Key, g.Sum(e => e.Points), g.Sum(e => e.Points) >= 0 ? "nice" : "naughty"));
+
+Console.WriteLine(query);
+```
+
+Compare it with the JSON you wrote in Step 5. What did the driver call the sum it had to carry
+between stages? And when an expression *can't* be translated, you get an exception; that's the day
+you'll be glad you can write the stage by hand.
 
 ---
 
