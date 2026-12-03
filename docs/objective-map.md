@@ -133,7 +133,7 @@ objective 4, and the *planning* half of objective 2 — see the notes below the 
 
 | Objective | Step | Test | Status |
 |---|---|---|---|
-| Define Atlas Search, its use cases, and the basic steps | Steps 1–2 · `CreateDynamicIndexAsync`, `SearchDescriptionsAsync` (and the "What is Atlas Search?" section) | `Step01_CreatesADynamicIndex`, `…_WaitsUntilTheIndexIsQueryable`, `Step02_FindsTheWordInDescriptions`, `…_ReturnsResultsBestFirstWithAScore`, `…_NoMatchIsEmpty` | ✅ |
+| Define Atlas Search, its use cases, and the basic steps | Steps 1–2 · `CreateDynamicIndexAsync`, `SearchDescriptionsAsync` (and the "What is MongoDB Search?" section) | `Step01_CreatesADynamicIndex`, `…_WaitsUntilTheIndexIsQueryable`, `Step02_FindsTheWordInDescriptions`, `…_ReturnsResultsBestFirstWithAScore`, `…_NoMatchIsEmpty` | ✅ |
 | Understand ranking; plan Search features before building | "Plan first" section, Step 8 · `RankedAsync` | `Step08_ANameMatchOutranksADescriptionMatch`, `…_FindsTheSameToysAsAPlainSearch`, `…_ScoresShowHowGoodTheMatchIs`; the plan is proven through Step 5's tests | ✅ 🖐️ |
 | Know when to use dynamic mappings | Steps 3–4 · `DescribeIndexAsync`, `FindInCategoryAsync` | `Step03_ADynamicIndexHasNoListedFields`, `…_AStaticIndexListsItsFields`, `Step04_EqualsWorksOnAStaticIndex`, `…_TheSameQueryFindsNothingOnADynamicIndex`, `…_UnknownCategoryIsEmpty` | ✅ |
 | Create indexes with static mappings, and mappings for multiple data types | Steps 5–6 · `CreateStaticIndexAsync`, `ToysUnderPriceAsync` | `Step05_CreatesAStaticIndex`, `…_MapsEachFieldWithTheRightType`, `…_TheIndexDoesWhatTheMappingPromises`, `Step06_FindsToysUnderThePriceDespiteTheTrap`, `…_ALargeLimitKeepsEveryMatchBestFirst`, `…_TheLimitReallyCuts` | ✅ 🖐️ |

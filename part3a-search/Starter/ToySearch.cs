@@ -16,7 +16,7 @@ namespace Part3A.Starter;
 /// <c>dotnet test part3a-search/Tests</c> as you go — the tests tell you when a step is right.
 /// Stuck? <c>SOLUTIONS.md</c> has the answers.
 ///
-/// Two kinds of thing live here. <b>Index definitions</b> say what Atlas Search should be able to
+/// Two kinds of thing live here. <b>Index definitions</b> say what MongoDB Search should be able to
 /// find; <b>queries</b> use the <c>$search</c> stage to find it. Queries are written with the
 /// driver's typed builders, which turn into the same <c>$search</c> JSON you see in the shell:
 /// <code>
@@ -37,7 +37,7 @@ public sealed class ToySearch(
     /// <summary>What Step 5 calls its index. Steps 6 to 10 all search this one.</summary>
     public const string DefaultStaticIndex = "toys-static";
 
-    /// <summary>Asks Atlas Search to build a result row as <c>{ name, score }</c>.</summary>
+    /// <summary>Asks MongoDB Search to build a result row as <c>{ name, score }</c>.</summary>
     public const string HitProjection = "{ _id: 0, name: 1, score: { $meta: 'searchScore' } }";
 
     private readonly IMongoCollection<Toy> _toys = toys;
@@ -49,7 +49,7 @@ public sealed class ToySearch(
     // ─────────────────────────────────────────────────────────────────────────
 
     /// <summary>
-    /// Waits until Atlas Search has finished building <paramref name="indexName"/> and will
+    /// Waits until MongoDB Search has finished building <paramref name="indexName"/> and will
     /// answer queries.
     /// </summary>
     /// <remarks>
@@ -115,7 +115,7 @@ public sealed class ToySearch(
         //   pass  indexName: _dynamicIndex   (or it looks for an index called "default")
         //   then  .Project<ToyHit>(HitProjection)  and  .ToListAsync()
         //
-        // Atlas Search returns the best match FIRST. You don't sort anything.
+        // MongoDB Search returns the best match FIRST. You don't sort anything.
         throw new NotImplementedException("Step 2: a $search with a text operator.");
     }
 
@@ -193,7 +193,7 @@ public sealed class ToySearch(
     /// </remarks>
     public async Task<List<ToyHit>> ToysUnderPriceAsync(string words, decimal maxPrice)
     {
-        // BUG (Step 6): this finds nothing, and doesn't say why. Why can't Atlas Search see the
+        // BUG (Step 6): this finds nothing, and doesn't say why. Why can't MongoDB Search see the
         // price? Don't change the text operator or the index. Change WHERE the price is checked.
         //
         // (The elf's first try passed `maxPrice` straight in, and the server refused it:

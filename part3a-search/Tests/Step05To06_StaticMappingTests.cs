@@ -92,7 +92,7 @@ public sealed class Step05To06_StaticMappingTests(SearchFixture fixture) : Searc
     private static List<string> SpaceToysUpTo(decimal max) =>
         Catalogue.Where(t => t.Price <= max).Select(t => t.Name).Intersect(ToysMentioning("space")).ToList();
 
-    [Fact(DisplayName = "Step 6 (obj 4) — ⚠️ Atlas Search can't see Decimal128: a range on price finds nothing, and ToysUnderPriceAsync works around it")]
+    [Fact(DisplayName = "Step 6 (obj 4) — ⚠️ MongoDB Search can't see Decimal128: a range on price finds nothing, and ToysUnderPriceAsync works around it")]
     public async Task Step06_FindsToysUnderThePriceDespiteTheTrap()
     {
         // The trap is real, and it has two layers. Check both FIRST, so a server that one day learns to
@@ -113,12 +113,12 @@ public sealed class Step05To06_StaticMappingTests(SearchFixture fixture) : Searc
             .ToListAsync();
         Assert.True(cheapDirectly.Count == 0,
             $"A range on `price` found {cheapDirectly.Count} toys. It used to find none, because price is a Decimal128 " +
-            "and Atlas Search doesn't index that type. If the server now supports it, the README, SOLUTIONS.md and Step 6 need rewriting.");
+            "and MongoDB Search doesn't index that type. If the server now supports it, the README, SOLUTIONS.md and Step 6 need rewriting.");
 
         var found = await Search.ToysUnderPriceAsync("space", 15m);
 
         Assert.True(found.Count > 0,
-            "ToysUnderPriceAsync found nothing. ⚠️ Atlas Search's `number` type indexes int32, int64 and double, but NOT " +
+            "ToysUnderPriceAsync found nothing. ⚠️ MongoDB Search's `number` type indexes int32, int64 and double, but NOT " +
             "Decimal128, which is what `price` is stored as. The index accepted the mapping and quietly left every price out, " +
             "so the `range` can never match. Take the price check OUT of the $search, and put it in a $match after it. " +
             "(See the ⚠️ box in the README.)");

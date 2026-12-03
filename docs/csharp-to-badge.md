@@ -159,7 +159,7 @@ too. Compare it with what you'd type in the shell.
 
 ## Part 3A — Search
 
-An Atlas Search *index definition* is JSON, and a `$search` stage is JSON. The driver's typed builders
+A MongoDB Search *index definition* is JSON, and a `$search` stage is JSON. The driver's typed builders
 (`Builders<Toy>.Search`) print exactly the JSON you'd type in the shell, so `Console.WriteLine(query)`
 shows you the shell version of any query you wrote in C#.
 
@@ -192,7 +192,7 @@ and you get an empty result and no error.
 
 ### Watch out: `number` does not index Decimal128
 
-Atlas Search's `number` type is `int32`, `int64` and `double`. A **Decimal128** field (our `price`)
+MongoDB Search's `number` type is `int32`, `int64` and `double`. A **Decimal128** field (our `price`)
 can be mapped as `number` without complaint, and then **nothing in it is searchable**. A `range`
 query given a `decimal` fails with `Type is not supported: DECIMAL128`; cast it to a `double` and the
 query runs and returns **nothing**. Filter that field in a `$match` *after* the `$search`, or store a

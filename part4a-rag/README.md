@@ -79,7 +79,7 @@ docker compose up -d
 dotnet run --project tools/doctor
 ```
 
-This part needs **Atlas Vector Search**, which a plain MongoDB container doesn't have. The Atlas Local
+This part needs **MongoDB Vector Search**, which a plain MongoDB container doesn't have. The Atlas Local
 container in our `docker-compose.yml` does, and the doctor checks that it's working. Full instructions are in
 [docs/setup.md](../docs/setup.md).
 
@@ -454,6 +454,8 @@ The model is shown those chunks and told to use only them, so it answers from th
 ## Badge checklist — RAG with MongoDB
 
 Every objective the badge assesses, and the step that teaches it.
+
+> 🧠 **A name you may meet.** This launched as **Atlas Vector Search**, and objective 3 below still uses that name, as the badge words it. It is the same thing: the `$vectorSearch` stage and the index definitions are identical. It runs in Atlas, and MongoDB now offers it for self-managed deployments too, so "MongoDB Vector Search" is the name used here.
 
 | ✓ | Objective | Step | Taught by |
 |---|---|---|---|

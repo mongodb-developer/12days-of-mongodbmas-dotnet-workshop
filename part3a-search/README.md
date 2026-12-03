@@ -4,9 +4,9 @@
 > **Time:** About an hour for the core path.
 > **Badge:** Search Fundamentals
 
-> ⚠️ **Heads up: one step in this part has a trap that catches nearly everyone.** Atlas Search can't
+> ⚠️ **Heads up: one step in this part has a trap that catches nearly everyone.** MongoDB Search can't
 > index **Decimal128**, the type our `price` is stored as, and it will not tell you so. Read
-> [the trap](#the-trap-atlas-search-cant-see-decimal128) before Step 5, and you'll meet it for real in Step 6.
+> [the trap](#the-trap-mongodb-search-cant-see-decimal128) before Step 5, and you'll meet it for real in Step 6.
 
 ---
 
@@ -72,7 +72,7 @@ docker compose up -d
 dotnet run --project tools/doctor
 ```
 
-This part needs **Atlas Search**, which a plain MongoDB container doesn't have. The Atlas Local
+This part needs **MongoDB Search**, which a plain MongoDB container doesn't have. The Atlas Local
 container in our `docker-compose.yml` does, and the doctor checks that it's working. If anything is red,
 it tells you how to fix it. Full instructions are in [docs/setup.md](../docs/setup.md).
 
@@ -111,12 +111,12 @@ cheating — reading a worked example is how most of us learn this.
 
 ---
 
-## What is Atlas Search?
+## What is MongoDB Search?
 
 So far you've asked MongoDB for documents that **match** something: `price < 10`, `category == "puzzle"`.
 That's **exact**. A match either is or isn't.
 
-**Atlas Search** is **full-text search**, built into the same database. Instead of *"does it match?"* it
+**MongoDB Search** is **full-text search**, built into the same database. Instead of *"does it match?"* it
 asks *"how well does it match?"*, and hands the results back **best first**, each with a **score**. It
 understands that words have plurals, that people make typos, and that "dinosaur" appears in a lot of
 places. You use it when a person types words into a box.
@@ -124,7 +124,10 @@ places. You use it when a person types words into a box.
 Typical uses: a shop's search box, a documentation site, "did you mean…", autocomplete, finding
 similar things, and filtering a result list by category with counts beside each one (facets).
 
-You don't run a second database for it, and you don't copy your data anywhere. Atlas Search keeps its
+> 🧠 **A name you may meet.** This launched as **Atlas Search**, and the MongoDB skill badge for this part still uses that name. It is the same thing: the
+> `$search` stage and the index definitions are identical. It runs in Atlas, and MongoDB now offers it for self-managed deployments too, so "MongoDB Search" is the name used here.
+
+You don't run a second database for it, and you don't copy your data anywhere. MongoDB Search keeps its
 own **search index** alongside your collection, and keeps it up to date as the collection changes.
 
 **The basic steps are always the same three:**
@@ -145,12 +148,12 @@ Three things to carry through the rest of this page:
 
 ---
 
-## The trap: Atlas Search can't see Decimal128
+## The trap: MongoDB Search can't see Decimal128
 
 Every toy has a `price`, and it's stored as a **Decimal128**, on purpose: money and binary floating point
 don't mix. That was a good decision in Part 1. In Part 3A it is a problem, because:
 
-> **Atlas Search's `number` type indexes `int32`, `int64` and `double`. It does not index Decimal128.**
+> **MongoDB Search's `number` type indexes `int32`, `int64` and `double`. It does not index Decimal128.**
 
 And it fails in **two layers**, the second much nastier than the first:
 
@@ -188,7 +191,7 @@ it work:
 | …and see suggestions **as they type** the name | `name` | `autocomplete` | one field, **two** types |
 | search a toy's **tags** | `tags` | `string` | each tag is a word to find |
 | pick an **exact category** | `category` | `token` | the whole value, as one unit |
-| ask for a **price limit** | `price` | `number` | ⚠️ **but see [the trap](#the-trap-atlas-search-cant-see-decimal128)** |
+| ask for a **price limit** | `price` | `number` | ⚠️ **but see [the trap](#the-trap-mongodb-search-cant-see-decimal128)** |
 | ask for toys that suit an **age** | `minAge`, `maxAge` | `number` | whole numbers: fine |
 | hide **out-of-stock** and **discontinued** toys | `inStock`, `discontinued` | `boolean` | yes or no |
 
@@ -280,7 +283,7 @@ the toy's name and its **score**, which comes from `{ $meta: "searchScore" }`.
 Search for `"dinosaur"` and you get **one** toy back, the Dinosaur Dig Kit. Where are the dinosaurs?
 Hold that thought. Steps 3 to 5 are the answer.
 
-> 🧠 **You never sorted anything.** Atlas Search returns results by **score**, best first. That's the
+> 🧠 **You never sorted anything.** MongoDB Search returns results by **score**, best first. That's the
 > main difference from a `Find()`: there you filter, then sort. Here the database also tells you *how
 > well* each one matched.
 
@@ -417,7 +420,7 @@ The elf's first attempt passed the price straight in, and the server answered:
 
 So the elf wrote `(double)maxPrice`, the error went away, and the empty list took its place.
 
-You've read [the trap](#the-trap-atlas-search-cant-see-decimal128). Now live it. The
+You've read [the trap](#the-trap-mongodb-search-cant-see-decimal128). Now live it. The
 text operator is fine and the index is fine. **Don't change either.** Change *where the price is checked*:
 take it out of the `$search`, and put it in a `$match` that comes **after** it.
 
@@ -474,7 +477,7 @@ discontinued" are yes-or-no questions that say nothing about how *good* a match 
 don't disturb the ranking.
 
 A toy has an age **span**, so one age takes two ranges: it suits a six-year-old if `minAge <= 6` **and**
-`maxAge >= 6`. Both are ints, which Atlas Search handles, unlike `price`.
+`maxAge >= 6`. Both are ints, which MongoDB Search handles, unlike `price`.
 
 > **Shell:**
 > ```js
@@ -507,7 +510,7 @@ Each `should` clause **adds** its score when it matches, and `MinimumShouldMatch
 Run it for `"wooden"` and print the names and scores. Without the boost, the Skipping Rope, Wooden Handles is
 **fifth**. With it, **second**, behind only the Tool Bench.
 
-**Where does a score come from?** Atlas Search uses a formula called BM25. In plain words, a word counts
+**Where does a score come from?** MongoDB Search uses a formula called BM25. In plain words, a word counts
 **more** when:
 
 - it's **rare** across all your documents,

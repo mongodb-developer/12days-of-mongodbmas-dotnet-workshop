@@ -186,7 +186,7 @@ public sealed class ShippedContentTests
         var firstScreen = readme[..readme.IndexOf("## The story", StringComparison.Ordinal)];
 
         Assert.Contains("Decimal128", firstScreen);
-        Assert.Contains("## The trap: Atlas Search can't see Decimal128", readme);
+        Assert.Contains("## The trap: MongoDB Search can't see Decimal128", readme);
         Assert.Contains("### Step 6 — Fix the elf's price filter", readme);
         Assert.Contains("Decimal128", readme[readme.IndexOf("### Step 5", StringComparison.Ordinal)..readme.IndexOf("### Step 6", StringComparison.Ordinal)]);
         Assert.Contains("Decimal128", readme[readme.IndexOf("## Badge checklist", StringComparison.Ordinal)..readme.IndexOf("## 📋 From C# to the badge", StringComparison.Ordinal)]);
@@ -411,6 +411,41 @@ public sealed class ShippedContentTests
 
         Assert.True(gaps.Count == 0, $"{file} has no LINQ version, or LINQ? note, for: " + string.Join(", ", gaps));
         Assert.DoesNotContain("typed builders", text);
+    }
+
+    [Fact]
+    public void Our_own_words_say_MongoDB_Search_not_Atlas_Search()
+    {
+        // Search and Vector Search are no longer Atlas-only, so the workshop's own prose uses "MongoDB Search" and "MongoDB Vector
+        // Search". The old names survive only where they are quoted or are a real label: the badge's wording of an objective, the
+        // Atlas UI button, and the one-line "a name you may meet" notes that say the name changed.
+        string[] allowed =
+        [
+            "Define Atlas Search",                    // badge objective, exactly as the badge words it
+            "Atlas Vector Search RAG architecture",   // badge objective
+            "Go to Atlas Search",                     // the Atlas UI button
+            "launched as",                            // the "a name you may meet" notes
+        ];
+
+        var files = new List<string> { "README.md", "LandingPage/wwwroot/appsettings.json", "LandingPage/wwwroot/index.html" };
+        files.AddRange(Directory.GetFiles(Path.Combine(RepoFiles.Root, "docs"), "*.md").Select(f => "docs/" + Path.GetFileName(f)));
+        files.AddRange(Directory.GetFiles(Path.Combine(RepoFiles.Root, "LandingPage", "Pages"), "*.razor").Select(f => "LandingPage/Pages/" + Path.GetFileName(f)));
+
+        foreach (var dir in Directory.GetDirectories(RepoFiles.Root, "part*").Select(Path.GetFileName))
+        {
+            files.Add($"{dir}/README.md");
+            files.Add($"{dir}/SOLUTIONS.md");
+            foreach (var sub in new[] { "Starter", "Tests" })
+                files.AddRange(Directory.GetFiles(Path.Combine(RepoFiles.Root, dir!, sub), "*.cs").Select(f => $"{dir}/{sub}/{Path.GetFileName(f)}"));
+        }
+
+        var offenders = new List<string>();
+        foreach (var file in files.Where(RepoFiles.Exists))
+            foreach (var (line, number) in RepoFiles.Read(file).Split('\n').Select((l, i) => (l, i + 1)))
+                if (Regex.IsMatch(line, "Atlas (Vector )?Search") && !allowed.Any(line.Contains))
+                    offenders.Add($"{file}:{number}: {line.Trim()[..Math.Min(line.Trim().Length, 110)]}");
+
+        Assert.True(offenders.Count == 0, "These still say Atlas (Vector) Search in our own words:\n  " + string.Join("\n  ", offenders));
     }
 
     [Fact]

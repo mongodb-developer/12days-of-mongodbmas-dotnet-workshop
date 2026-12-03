@@ -76,7 +76,7 @@ docker compose up -d
 dotnet run --project tools/doctor
 ```
 
-This part needs **Atlas Vector Search** (for the handbook tool), which a plain MongoDB container doesn't have. The Atlas Local container in our `docker-compose.yml`
+This part needs **MongoDB Vector Search** (for the handbook tool), which a plain MongoDB container doesn't have. The Atlas Local container in our `docker-compose.yml`
 does, and the doctor checks that it's working. Full instructions are in [docs/setup.md](../docs/setup.md).
 
 **You don't need an API key.** The handbook's chunks and their vectors are shipped in the repository, and the tests use a **scripted stand-in for the language model**: it says

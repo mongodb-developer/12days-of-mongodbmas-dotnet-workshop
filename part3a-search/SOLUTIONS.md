@@ -51,10 +51,10 @@ query is exactly what you would type in the shell:
 { $search: { index: "toys-dynamic", text: { query: "dinosaur", path: "description" } } }
 ```
 
-`indexName:` matters. Leave it out and Atlas Search looks for an index called `default`, finds none, and
+`indexName:` matters. Leave it out and MongoDB Search looks for an index called `default`, finds none, and
 returns nothing, with no error.
 
-The `score` in each hit comes from `{ $meta: "searchScore" }` in the projection. Atlas Search sorts by it
+The `score` in each hit comes from `{ $meta: "searchScore" }` in the projection. MongoDB Search sorts by it
 for you, best first. That is the main difference from a `Find()`: there you filter and then sort; here the
 database also tells you *how well* each document matched.
 
@@ -175,7 +175,7 @@ public async Task<List<ToyHit>> ToysUnderPriceAsync(string words, decimal maxPri
 {
     var search = Builders<Toy>.Search;
 
-    // The text search is the part Atlas Search is good at, and it can see everything it needs.
+    // The text search is the part MongoDB Search is good at, and it can see everything it needs.
     // The price check is an ordinary $match AFTER it: a $match filters on the stored value, and
     // MongoDB compares Decimal128 correctly.
     return await _toys.Aggregate()
@@ -187,7 +187,7 @@ public async Task<List<ToyHit>> ToysUnderPriceAsync(string words, decimal maxPri
 ```
 
 **The trap, in full.** `price` is stored as **Decimal128**, on purpose: money and binary floating point
-don't mix (that was Part 1). Atlas Search's `number` type indexes `int32`, `int64` and `double`.
+don't mix (that was Part 1). MongoDB Search's `number` type indexes `int32`, `int64` and `double`.
 **It does not index Decimal128.** It bites in two layers:
 
 1. **Hand the query a `decimal`**, the type `maxPrice` already is, and the server refuses, loudly:
@@ -258,7 +258,7 @@ stock", "right age" and "not discontinued" are yes-or-no questions that say noth
 match is, so they are filters, and don't distort the ranking.
 
 Ages need two ranges because a toy has a *span*: it suits age 6 if `minAge <= 6` **and** `maxAge >= 6`.
-Both are ints, which Atlas Search handles. (Compare Step 6.)
+Both are ints, which MongoDB Search handles. (Compare Step 6.)
 
 **Shell:**
 ```js
@@ -301,7 +301,7 @@ behind only the **Wooden Tool Bench**, which has the word in both name and tags.
 into a shop's search box is far more likely to want something *called* wooden. Boosting is how you tell
 the search engine what you know about your data.
 
-**Where the score comes from.** Atlas Search uses BM25, a relevance formula in which a word counts more
+**Where the score comes from.** MongoDB Search uses BM25, a relevance formula in which a word counts more
 when it is **rare** across all your documents, appears **often** in this one, and sits in a **short**
 field. That is why "dinosaur" scores higher on the Dinosaur Dig Kit (in its name, tags *and* description) than on the
 Pterodactyl Glider (only a tag).
@@ -395,7 +395,7 @@ dotnet run --project tools/doctor
 **Step 1 or 5 times out.** The index never became queryable. Check the definition is valid JSON
 (a stray comma is enough) and run `db.toys.getSearchIndexes()` in the shell to see the `status`.
 
-**Step 2 finds nothing.** Did you pass `indexName`? Without it Atlas Search looks for an index named `default`.
+**Step 2 finds nothing.** Did you pass `indexName`? Without it MongoDB Search looks for an index named `default`.
 
 **Step 4 is empty on the static index too.** Is `category` mapped as `token` in Step 5, not `string`?
 

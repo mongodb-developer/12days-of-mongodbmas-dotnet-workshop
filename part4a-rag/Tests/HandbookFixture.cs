@@ -68,7 +68,7 @@ public sealed class HandbookFixture : IAsyncLifetime
             throw new InvalidOperationException(
                 $"""
 
-                 Couldn't reach MongoDB with Atlas Vector Search, so these tests can't run.
+                 Couldn't reach MongoDB with Vector Search, so these tests can't run.
 
                  Start it from the repo root:
                      docker compose up -d

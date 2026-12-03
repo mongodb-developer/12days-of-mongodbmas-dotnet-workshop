@@ -1237,3 +1237,27 @@ Pre-release testing of Part 2 found two inconsistencies. **Steps 4 to 7 stopped 
 - Step 7's LINQ takes the catalogue from `_orders.Database.GetCollection<Toy>("toys")`, because `LedgerReports` only holds orders and the ledger.
 - The Level up "Do it with LINQ" (which asked learners to write Step 5) became "Read what LINQ really sent", since Step 5 is now given.
 - Two content tests guard this: whole-body for Part 2, and a LINQ block or `LINQ?` note on all nine steps in both files. Both were shown to fail on the old files.
+
+---
+
+## 2026-12-01 — "Atlas Search" is now "MongoDB Search" in our own words
+
+Search is no longer unique to Atlas: MongoDB announced Search and Vector Search for self-managed deployments in 2025, and a product update dated 2026-06-30 says they are generally available for Community Edition. MongoDB's own pages use the names
+**MongoDB Search** and **MongoDB Vector Search**. (I did not find a page that states the rename itself, only pages using the new name.) Luce asked for the wording to follow.
+
+- **Changed (31 places):** the prose of Part 3A (README, SOLUTIONS, starter comments, test text), `docs/csharp-to-badge.md`, the objective map's "What is …" reference, the Part 3A card's bullet on the landing page, and the heading `## The trap: MongoDB Search can't see Decimal128` (its three anchor links and the test that checks the heading changed with it). Part 3A gained a short note that the feature *launched as Atlas Search* and the badge still uses that name.
+- **Kept on purpose:** the badge objective "Define Atlas Search, its use cases, and the basic steps" (badge wording is quoted exactly, in the README checklist and the objective map); the Atlas UI button **"Go to Atlas Search"** (it is the label on a cloud screen, which was read from the docs and not seen; if the UI has been renamed, it needs updating); **Atlas Local** and every real reference to Atlas the cloud service; and older entries in this file, which describe what was true when they were written.
+- **Not changed, and the same question applies:** "Atlas Vector Search" (seven mentions in Parts 3B, 4A and 4B and the objective map, including the badge objective "Atlas Vector Search RAG architecture components", which has to stay as worded).
+- **Checked:** the content tests (280) pass, Part 3A is still red on the starter and green on its solutions (28), and the Release build has 0 warnings.
+
+
+---
+
+## 2026-12-03 — "MongoDB Search" shipped now, and "Atlas Vector Search" follows it
+
+Luce chose to ship the held Search wording (the Dec 1 entry above) now rather than at Part 3A's go-live, since the later parts are already in the repo and nothing stops a learner reading ahead. The stash was applied, and the vector wording done in the same pass.
+
+- **Vector, changed:** "This part needs **MongoDB Vector Search**" in the Part 3B, 4A and 4B READMEs, and the "Couldn't reach MongoDB with Vector Search" message in the three fixtures.
+- **Vector, kept on purpose:** the badge objective "Atlas Vector Search RAG architecture components" (Part 4A's checklist and the objective map), as the badge words it. Part 4A's checklist now has a one-line "a name you may meet" note above it, like Part 3A's.
+- **Guard:** `Our_own_words_say_MongoDB_Search_not_Atlas_Search` scans the READMEs, SOLUTIONS, starters, tests, docs, root README and landing page, and fails on "Atlas Search" or "Atlas Vector Search" unless the line is a badge objective, the Atlas UI button "Go to Atlas Search", or a "launched as" note. Shown to fail when the old wording is put back.
+- **Checked:** 284 content tests; Part 3A 28 red on the starter and 28 green on its solutions; Parts 3B, 4A and 4B build and are still red on their starters (64, 68 of 73, 70 of 76); the Release landing page build has 0 warnings.

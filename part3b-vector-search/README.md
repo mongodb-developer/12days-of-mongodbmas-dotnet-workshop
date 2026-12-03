@@ -73,7 +73,7 @@ docker compose up -d
 dotnet run --project tools/doctor
 ```
 
-This part needs **Atlas Vector Search**, which a plain MongoDB container doesn't have. The Atlas Local
+This part needs **MongoDB Vector Search**, which a plain MongoDB container doesn't have. The Atlas Local
 container in our `docker-compose.yml` does, and the doctor checks that it's working. If anything is red,
 it tells you how to fix it. Full instructions are in [docs/setup.md](../docs/setup.md).
 
