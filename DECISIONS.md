@@ -1273,3 +1273,14 @@ Found while Luce ran Part 3A: Step 3's snippet stopped before the `fields` line 
 - No LINQ gap in 3A: `$search` has no LINQ form, only the driver's `Search` builders.
 - The Part 2 content test became a theory over `("part2-ledger", exempt 2)` and `("part3a-search", exempt 5)`. Shown to fail on the old 3A README.
 - **Not done:** Parts 3B, 4A and 4B. An audit flags 6 of 8, 9 of 9 and 9 of 9 steps as differing from their solutions, but 4A and 4B teach with smaller snippets on purpose, so that needs a decision before any edit.
+
+---
+
+## 2026-12-03 — Part 3B: the README shows the whole method body for Steps 1, 3, 5, 6 and 8
+
+Checked after the Part 3A fix. Steps 3 and 5 were already whole. **Step 1** had `?? throw new InvalidOperationException(...)` with the message left as `...`; **Step 6** showed the filter and options (with `NumberOfCandidates = ...`) but not the `$vectorSearch` stage or the `return`; **Step 8** left out the `_embedder` null guard. All three now match `SOLUTIONS.md` line for line, and Step 6 points back to Step 5's "20 times, capped at 10,000" rule instead of repeating it.
+
+- **Steps 2, 4 and 7 stay as they are, on purpose:** the three similarity formulas as pseudocode, the index in shell syntax, and the raw Voyage HTTP request. The C# is the exercise. The "How much code" paragraph now says so.
+- The whole-body content test covers `part3b-vector-search` with Steps 2, 4 and 7 exempt (the exemption became a list). Shown to fail on the old 3B README.
+- Step 6's prose said "up to `limit`"; the parameter is `count`, so it now says that.
+- **Parts 4A and 4B are left as concept-first READMEs:** their paragraph says "Little. The steps explain what to build and why", they carry almost no C# snippets, and `SOLUTIONS.md` has the code. Luce confirmed that is the intent. No LINQ gap and no sync stubs there (checked).

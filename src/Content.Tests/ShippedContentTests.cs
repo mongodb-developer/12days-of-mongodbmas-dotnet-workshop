@@ -358,7 +358,8 @@ public sealed class ShippedContentTests
     [Theory]
     [InlineData("part2-ledger", 2)]   // a fix: move one line, so the README shows the three stages
     [InlineData("part3a-search", 5)]  // the learner builds the index definition from the plan table, so the README shows its shape
-    public void Readme_shows_the_whole_method_body_for_every_step_it_asks_you_to_write(string part, int exemptStep)
+    [InlineData("part3b-vector-search", 2, 4, 7)]  // the formulas, the index in shell syntax and the raw HTTP request: the C# is the exercise
+    public void Readme_shows_the_whole_method_body_for_every_step_it_asks_you_to_write(string part, params int[] exemptSteps)
     {
         // Same promise as Part 1: paste it in and run the tests. It had quietly stopped being true after the pipeline or the
         // query, before the line that runs it and returns the result (Part 2 Steps 4 to 7, Part 3A Steps 3 to 9).
@@ -374,7 +375,7 @@ public sealed class ShippedContentTests
         {
             var step = Regex.Match(block, @"<summary><b>Step (\d+)");
             var code = Regex.Match(block, @"```csharp\n(.*?)```", RegexOptions.Singleline);
-            if (!step.Success || !code.Success || step.Groups[1].Value == exemptStep.ToString()) continue;
+            if (!step.Success || !code.Success || exemptSteps.Contains(int.Parse(step.Groups[1].Value))) continue;
 
             var body = Lines(string.Join('\n', code.Groups[1].Value.Split('\n').Skip(1))).ToList();
 

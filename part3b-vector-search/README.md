@@ -109,8 +109,8 @@ dotnet test part3b-vector-search/Tests
 
 They start **red**. Each step turns some of them green. When the **45** tests for Steps 1 to 8 pass, you're done; the **19** more that begin "Stretch" belong to the optional [stretch badge](#-stretch--vector-search-performance).
 
-**How much code does this README give you?** Each step shows the key lines: the index definition, the filter, or the `$vectorSearch` options. It doesn't always show the lines around them
-(running the query, returning the result), and the `// TODO` comment in each stub gives the order. [`SOLUTIONS.md`](SOLUTIONS.md) has every method in full.
+**How much code does this README give you?** Steps 1, 3, 5, 6 and 8 show the **whole method body**, so you can paste them in and run the tests. **Steps 2, 4 and 7 don't, on purpose**: each
+gives you the idea in another form (the three formulas, the index in shell syntax, the raw HTTP request) and the C# is yours to write. The point of a step is to understand the part that's new, so read it before you paste it. [`SOLUTIONS.md`](SOLUTIONS.md) adds the reasoning.
 
 Stuck? [`SOLUTIONS.md`](SOLUTIONS.md) has every answer with an explanation. Looking isn't
 cheating — reading a worked example is how most of us learn this.
@@ -251,9 +251,12 @@ Implement `DescribeEmbeddingAsync`: find a toy and say how many numbers its vect
 
 ```csharp
 var toy = await _toys.Find(t => t.Name == toyName).FirstOrDefaultAsync();
-var vector = toy?.DescriptionEmbedding ?? throw new InvalidOperationException(...);
+
+var vector = toy?.DescriptionEmbedding
+    ?? throw new InvalidOperationException($"There is no toy called '{toyName}' with a vector.");
 
 var magnitude = Math.Sqrt(vector.Sum(x => (double)x * x));
+
 return new EmbeddingFacts(vector.Length, magnitude);
 ```
 
@@ -477,10 +480,22 @@ var filter = Builders<Toy>.Filter.And(
     Builders<Toy>.Filter.Gte(t => t.MaxAge, age),
     Builders<Toy>.Filter.Eq(t => t.InStock, true));
 
-var options = new VectorSearchOptions<Toy> { IndexName = _indexName, NumberOfCandidates = ..., Filter = filter };
+var options = new VectorSearchOptions<Toy>
+{
+    IndexName = _indexName,
+    NumberOfCandidates = Math.Min(count * 20, 10_000),
+    Filter = filter,
+};
+
+return await _toys.Aggregate()
+    .VectorSearch(t => t.DescriptionEmbedding, new QueryVector(queryVector), count, options)
+    .Project<ToyHit>(HitProjection)
+    .ToListAsync();
 ```
 
-This is a **pre-filter**: the search runs over **only the toys that pass it**, then returns up to `limit` of them.
+`NumberOfCandidates` is Step 5's 20-times rule, capped at the 10,000 the server allows.
+
+This is a **pre-filter**: the search runs over **only the toys that pass it**, then returns up to `count` of them.
 
 Now run the other one, `GiftsForAgePostFilteredAsync`. It's already written: it searches first, **then** throws
 away the unsuitable toys. Try both with the Pocket Telescope's vector (it's for ages 8 to 14), asking for toys
@@ -574,6 +589,9 @@ Implement `FindGiftsAsync`: someone types a question and, maybe, an age. Embed t
 search with the vector you get back, with the age filter if there is one.
 
 ```csharp
+var embedder = _embedder
+    ?? throw new InvalidOperationException("FindGiftsAsync needs an embedder to turn the question into a vector.");
+
 var vector = await embedder.EmbedAsync(question, "query");
 
 return age is { } years
