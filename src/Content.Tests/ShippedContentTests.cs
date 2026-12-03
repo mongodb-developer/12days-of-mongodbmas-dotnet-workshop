@@ -355,24 +355,26 @@ public sealed class ShippedContentTests
         Assert.True(missing.Count == 0, "These solution lines are missing from Part 1's README snippets:\n  " + string.Join("\n  ", missing));
     }
 
-    [Fact]
-    public void Part_2_readme_shows_the_whole_method_body_for_every_step_it_asks_you_to_write()
+    [Theory]
+    [InlineData("part2-ledger", 2)]   // a fix: move one line, so the README shows the three stages
+    [InlineData("part3a-search", 5)]  // the learner builds the index definition from the plan table, so the README shows its shape
+    public void Readme_shows_the_whole_method_body_for_every_step_it_asks_you_to_write(string part, int exemptStep)
     {
-        // Same promise as Part 1. Step 2 is the exception: it is a fix (move one line), so the README shows the three stages
-        // rather than the method. Steps 4 to 7 had quietly stopped before the line that runs the pipeline and returns it.
+        // Same promise as Part 1: paste it in and run the tests. It had quietly stopped being true after the pipeline or the
+        // query, before the line that runs it and returns the result (Part 2 Steps 4 to 7, Part 3A Steps 3 to 9).
         static string Tidy(string line) => Regex.Replace(line.Trim(), @"\s+", " ");
         static IEnumerable<string> Lines(string code) =>
             code.Split('\n').Select(Tidy).Where(l => l.Length > 0 && !l.StartsWith("//") && l is not ("{" or "}"));
 
-        var readme = RepoFiles.Read("part2-ledger/README.md");
-        var solutions = RepoFiles.Read("part2-ledger/SOLUTIONS.md");
+        var readme = RepoFiles.Read($"{part}/README.md");
+        var solutions = RepoFiles.Read($"{part}/SOLUTIONS.md");
         var missing = new List<string>();
 
         foreach (var block in Regex.Matches(solutions, @"<details>(.*?)</details>", RegexOptions.Singleline).Select(m => m.Groups[1].Value))
         {
             var step = Regex.Match(block, @"<summary><b>Step (\d+)");
             var code = Regex.Match(block, @"```csharp\n(.*?)```", RegexOptions.Singleline);
-            if (!step.Success || !code.Success || step.Groups[1].Value == "2") continue;
+            if (!step.Success || !code.Success || step.Groups[1].Value == exemptStep.ToString()) continue;
 
             var body = Lines(string.Join('\n', code.Groups[1].Value.Split('\n').Skip(1))).ToList();
 
@@ -384,7 +386,7 @@ public sealed class ShippedContentTests
             missing.AddRange(body.Where(l => !shown.Contains(l)).Select(l => $"Step {number}: {l}"));
         }
 
-        Assert.True(missing.Count == 0, "These solution lines are missing from Part 2's README snippets:\n  " + string.Join("\n  ", missing));
+        Assert.True(missing.Count == 0, $"These solution lines are missing from {part}'s README snippets:\n  " + string.Join("\n  ", missing));
     }
 
     [Theory]

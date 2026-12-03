@@ -103,8 +103,8 @@ dotnet test part3a-search/Tests
 
 They start **red**. Each step turns some of them green. When all 28 pass, you're done.
 
-**How much code does this README give you?** Each step shows the key lines: the index definition, or the `$search` query. It doesn't always show the lines around them
-(creating the index, running the query, returning the result), and the `// TODO` comment in each stub gives the order. [`SOLUTIONS.md`](SOLUTIONS.md) has every method in full.
+**How much code does this README give you?** Each step shows the **whole method body**, so you can paste it in and run the tests. The one exception is **Step 5**, where you build the index
+definition yourself from [the plan](#plan-first): the README gives you the shape and the first two fields. The point of a step is to understand the part that's new, so read it before you paste it. [`SOLUTIONS.md`](SOLUTIONS.md) adds the reasoning.
 
 Stuck? [`SOLUTIONS.md`](SOLUTIONS.md) has every answer with an explanation. Looking isn't
 cheating — reading a worked example is how most of us learn this.
@@ -301,8 +301,14 @@ and which fields it names:
 ```csharp
 var indexes = await (await _toys.SearchIndexes.ListAsync(indexName)).ToListAsync();
 var index = indexes.Single();
+
 var mappings = index["latestDefinition"]["mappings"].AsBsonDocument;
+var fields = mappings.GetValue("fields", new BsonDocument()).AsBsonDocument.Names.ToList();
+
+return new IndexSummary(indexName, index["queryable"].AsBoolean, mappings["dynamic"].AsBoolean, fields);
 ```
+
+A dynamic index has no `fields` at all, so `GetValue` with a default stands in for the missing list.
 
 Run it on `toys-dynamic` and look at the answer: **no fields at all**. Nothing is listed because nothing
 was decided. A dynamic index maps whatever it meets, and guesses the type.
@@ -330,7 +336,10 @@ Implement `FindInCategoryAsync(category, indexName)`: every toy in a category, b
 operator is `equals`:
 
 ```csharp
-Builders<Toy>.Search.Equals(t => t.Category, category)
+return await _toys.Aggregate()
+    .Search(Builders<Toy>.Search.Equals(t => t.Category, category), indexName: indexName)
+    .Project<ToyHit>(HitProjection)
+    .ToListAsync();
 ```
 
 Now run it twice, with the same query: once against `toys-dynamic`, and (once Step 5 exists) once
@@ -355,15 +364,21 @@ stores. Step 5 maps `category` as `token`, and the very same query then works.
 Implement `CreateStaticIndexAsync`, turning [the plan](#plan-first) into a definition. Same three moves
 as Step 1 (definition, create, wait), but `dynamic` is **off** and you list the fields:
 
-```js
-{ mappings: { dynamic: false, fields: {
-    name:         [ { type: "string" }, { type: "autocomplete" } ],
-    description:  { type: "string", analyzer: "lucene.english" },
-    ...                                   // the rest are in the plan table
-} } }
+```csharp
+var definition = BsonDocument.Parse("""
+    { mappings: { dynamic: false, fields: {
+        name:         [ { type: "string" }, { type: "autocomplete" } ],
+        description:  { type: "string", analyzer: "lucene.english" },
+        ...                                   // the rest are in the plan table
+    } } }
+    """);
+
+await _toys.SearchIndexes.CreateOneAsync(new CreateSearchIndexModel(_staticIndex, definition));
+await WaitUntilQueryableAsync(_staticIndex);
 ```
 
-Name the index `_staticIndex` (it's `toys-static`). A few things are worth noticing as you write it:
+Replace the `...` with the other fields from the plan table (it won't compile as it stands). The index is
+`_staticIndex`, which is `toys-static`. A few things are worth noticing as you write it:
 
 - **One field can have several types.** `name` is a list, so it can be searched as ordinary words *and*
   completed as you type.
@@ -425,8 +440,13 @@ text operator is fine and the index is fine. **Don't change either.** Change *wh
 take it out of the `$search`, and put it in a `$match` that comes **after** it.
 
 ```csharp
-.Search(search.Text(new[] { "name", "description", "tags" }, words), indexName: _staticIndex)
-.Match(t => t.Price <= maxPrice)
+var search = Builders<Toy>.Search;
+
+return await _toys.Aggregate()
+    .Search(search.Text(new[] { "name", "description", "tags" }, words), indexName: _staticIndex)
+    .Match(t => t.Price <= maxPrice)
+    .Project<ToyHit>(HitProjection)
+    .ToListAsync();
 ```
 
 Run the tests, and note what the first one's failure message says. It's the same warning, because
@@ -457,12 +477,19 @@ this is the one most likely to cost you an afternoon in real life.
 fuzzy wish and three hard rules, which is exactly what a **`compound`** operator is for:
 
 ```csharp
+var search = Builders<Toy>.Search;
+
 var query = search.Compound()
     .Must(search.Text(new[] { "name", "description", "tags" }, words))
     .Filter(search.Equals(t => t.InStock, true))
     .Filter(search.Range(t => t.MinAge, SearchRangeBuilder.Lte(age)))
     .Filter(search.Range(t => t.MaxAge, SearchRangeBuilder.Gte(age)))
     .MustNot(search.Equals(t => t.Discontinued, true));
+
+return await _toys.Aggregate()
+    .Search(query, indexName: _staticIndex)
+    .Project<ToyHit>(HitProjection)
+    .ToListAsync();
 ```
 
 | Clause | Must the toy match? | Does it change the score? |
@@ -498,12 +525,18 @@ Bench. Another has "wooden" in a tag and a description. Implement `RankedAsync` 
 **name** counts **five times** as much as a match anywhere else:
 
 ```csharp
+var search = Builders<Toy>.Search;
 var boosted = new SearchTextOptions<Toy> { Score = new SearchScoreDefinitionBuilder<Toy>().Boost(5) };
 
 var query = search.Compound()
     .Should(search.Text(t => t.Name, words, boosted))
     .Should(search.Text(new[] { "description", "tags" }, words))
     .MinimumShouldMatch(1);
+
+return await _toys.Aggregate()
+    .Search(query, indexName: _staticIndex)
+    .Project<ToyHit>(HitProjection)
+    .ToListAsync();
 ```
 
 Each `should` clause **adds** its score when it matches, and `MinimumShouldMatch(1)` says at least one must.
@@ -548,9 +581,13 @@ Two things to get used to:
 *"A dinosor for my nephew."* Implement `FuzzySearchAsync`: the same text search, with **fuzzy** matching on:
 
 ```csharp
+var search = Builders<Toy>.Search;
 var forgiving = new SearchTextOptions<Toy> { Fuzzy = new SearchFuzzyOptions { MaxEdits = 2 } };
 
-search.Text(new[] { "name", "description", "tags" }, words, forgiving)
+return await _toys.Aggregate()
+    .Search(search.Text(new[] { "name", "description", "tags" }, words, forgiving), indexName: _staticIndex)
+    .Project<ToyHit>(HitProjection)
+    .ToListAsync();
 ```
 
 `fuzzy` lets a word be a few **single-letter edits** (a changed letter, a missing one, an extra one) away

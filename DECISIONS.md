@@ -1261,3 +1261,15 @@ Luce chose to ship the held Search wording (the Dec 1 entry above) now rather th
 - **Vector, kept on purpose:** the badge objective "Atlas Vector Search RAG architecture components" (Part 4A's checklist and the objective map), as the badge words it. Part 4A's checklist now has a one-line "a name you may meet" note above it, like Part 3A's.
 - **Guard:** `Our_own_words_say_MongoDB_Search_not_Atlas_Search` scans the READMEs, SOLUTIONS, starters, tests, docs, root README and landing page, and fails on "Atlas Search" or "Atlas Vector Search" unless the line is a badge objective, the Atlas UI button "Go to Atlas Search", or a "launched as" note. Shown to fail when the old wording is put back.
 - **Checked:** 284 content tests; Part 3A 28 red on the starter and 28 green on its solutions; Parts 3B, 4A and 4B build and are still red on their starters (64, 68 of 73, 70 of 76); the Release landing page build has 0 warnings.
+
+---
+
+## 2026-12-03 — Part 3A: the README shows the whole method body (Step 5 excepted)
+
+Found while Luce ran Part 3A: Step 3's snippet stopped before the `fields` line and the `return`. An audit of every step against `SOLUTIONS.md` showed **Steps 3 to 9 all stopped short** (the `return await _toys.Aggregate()`, the `.Project<ToyHit>(HitProjection)` and `.ToListAsync()`, and in Steps 6 to 9 the `var search = ...` line too). Steps 1, 2 and 10 were whole.
+
+- Steps 3, 4, 6, 7, 8 and 9 now show the whole method body, as in Parts 1 and 2. The "How much code" paragraph says so.
+- **Step 5 is the deliberate exception.** The step is to turn the plan table into an index definition, so pasting the whole thing would hand over the answer. It now shows the C# around the definition (parse, create, wait) with the first two fields and a `...`, and says plainly that the `...` must be replaced for it to compile.
+- No LINQ gap in 3A: `$search` has no LINQ form, only the driver's `Search` builders.
+- The Part 2 content test became a theory over `("part2-ledger", exempt 2)` and `("part3a-search", exempt 5)`. Shown to fail on the old 3A README.
+- **Not done:** Parts 3B, 4A and 4B. An audit flags 6 of 8, 9 of 9 and 9 of 9 steps as differing from their solutions, but 4A and 4B teach with smaller snippets on purpose, so that needs a decision before any edit.
