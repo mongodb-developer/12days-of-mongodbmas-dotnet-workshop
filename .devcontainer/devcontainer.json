@@ -23,6 +23,7 @@
     "27017": { "label": "MongoDB", "onAutoForward": "silent" },
     "5054": { "label": "Landing page" }
   },
-  "postCreateCommand": "bash .devcontainer/post-create.sh",
+  "postCreateCommand": "bash .devcontainer/post-create.sh && { bash .devcontainer/track.sh created || true; }",
+  "postStartCommand": "bash .devcontainer/track.sh started || true",
   "remoteUser": "vscode"
 }
