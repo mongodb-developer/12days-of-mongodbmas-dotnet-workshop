@@ -35,6 +35,6 @@ else
     private string? AccessibleName => Text is null ? null : $"Earn a skill badge: {Badge.Name}";
 
     private string Tooltip => Text is null
-        ? "The badge link will be added here before this part is released."
-        : $"{Badge.Name} — the badge link will be added here before this part is released.";
+        ? "The badge link is on its way. Check back soon."
+        : $"{Badge.Name} — the badge link is on its way. Check back soon.";
 }
